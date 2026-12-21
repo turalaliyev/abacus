@@ -102,6 +102,8 @@ export type BlogPost = {
   post_type: 'xeberler' | 'qanunvericilik'
   cover_image_url: string
   published_at: string
+  /** Languages with their own title (set when localized from a CMS row). */
+  translations?: ('az' | 'en' | 'ru')[]
 }
 
 export type AcademyQuizTopic =

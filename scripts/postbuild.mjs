@@ -19,18 +19,21 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  DEFAULT_LOCALE,
   LOCALES,
-  OG_IMAGE,
   SITE_URL,
   allRoutes,
+  alternatesFor,
   blogPostSeo,
+  headTags,
   jsonLdForPage,
+  pageUrl,
 } from '../src/lib/seo.ts'
+import { localizePath } from '../src/lib/localePath.ts'
 import { navItems, siteConfig } from '../src/data/content.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const dist = join(root, 'dist')
+// SEO_DIST lets a test build run against another output folder.
+const dist = process.env.SEO_DIST || join(root, 'dist')
 
 // Netlify injects env vars directly; locally they live in .env. Either is fine,
 // and a missing file just means the FAQ falls back to the static list.
@@ -50,52 +53,46 @@ const esc = (s) =>
 /** JSON-LD sits in a <script>, so only the closing-tag sequence is dangerous. */
 const escJsonLd = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c')
 
+/**
+ * Search-console ownership tags. Set the codes as Netlify environment
+ * variables (Site configuration → Environment variables) and redeploy:
+ * GOOGLE_SITE_VERIFICATION, YANDEX_VERIFICATION, BING_SITE_VERIFICATION.
+ */
+const VERIFICATION = [
+  ['google-site-verification', process.env.GOOGLE_SITE_VERIFICATION],
+  ['yandex-verification', process.env.YANDEX_VERIFICATION],
+  ['msvalidate.01', process.env.BING_SITE_VERIFICATION],
+].filter(([, v]) => v)
+
 function headFor(seo, faq) {
-  const canonical = `${SITE_URL}${seo.path === '/' ? '/' : seo.path}`
-  const image = seo.image ?? OG_IMAGE
   const tags = [
     `<title>${esc(seo.title)}</title>`,
-    `<meta name="description" content="${esc(seo.description)}" />`,
-    ...(seo.keywords?.length ? [`<meta name="keywords" content="${esc(seo.keywords.join(', '))}" />`] : []),
-    `<link rel="canonical" href="${esc(canonical)}" />`,
-
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${esc(siteConfig.name)}" />`,
-    `<meta property="og:title" content="${esc(seo.title)}" />`,
-    `<meta property="og:description" content="${esc(seo.description)}" />`,
-    `<meta property="og:url" content="${esc(canonical)}" />`,
-    `<meta property="og:image" content="${esc(image)}" />`,
-    `<meta property="og:locale" content="az_AZ" />`,
-
-    `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${esc(seo.title)}" />`,
-    `<meta name="twitter:description" content="${esc(seo.description)}" />`,
-    `<meta name="twitter:image" content="${esc(image)}" />`,
-
-    `<link rel="alternate" hreflang="x-default" href="${esc(canonical)}" />`,
-    ...LOCALES.map(
-      (lng) =>
-        `<link rel="alternate" hreflang="${lng}" href="${esc(
-          lng === DEFAULT_LOCALE ? canonical : `${canonical}?lang=${lng}`,
-        )}" />`,
+    ...headTags(seo).map(
+      ({ tag, attrs }) =>
+        `<${tag} ${Object.entries(attrs)
+          .map(([k, v]) => `${k}="${esc(v)}"`)
+          .join(' ')} data-seo />`,
     ),
+    ...VERIFICATION.map(([name, v]) => `<meta name="${name}" content="${esc(v)}" />`),
   ]
-
   for (const block of jsonLdForPage(seo, { faq })) {
     tags.push(`<script type="application/ld+json" data-seo-jsonld>${escJsonLd(block)}</script>`)
   }
-
   return tags.join('\n    ')
 }
 
-/** Flat list of every internal link, so a no-JS crawler can reach each page. */
-function crawlableNav() {
+/** Flat list of every internal link in this language, so a no-JS crawler can reach each page. */
+function crawlableNav(locale) {
   const links = []
   for (const item of navItems) {
-    links.push(`<a href="${esc(item.href)}">${esc(item.label)}</a>`)
+    links.push(`<a href="${esc(localizePath(item.href, locale))}">${esc(item.label)}</a>`)
     for (const child of item.children ?? []) {
-      links.push(`<a href="${esc(child.href)}">${esc(child.label)}</a>`)
+      links.push(`<a href="${esc(localizePath(child.href, locale))}">${esc(child.label)}</a>`)
     }
+  }
+  // Cross-links between the language versions.
+  for (const l of LOCALES) {
+    if (l !== locale) links.push(`<a href="${esc(localizePath('/', l))}" hreflang="${l}">${l.toUpperCase()}</a>`)
   }
   return links.join('\n        ')
 }
@@ -110,14 +107,14 @@ function crawlableNav() {
  * screen readers, and JS-disabled visitors.
  */
 function fallbackBody(seo) {
-  const trail = [{ name: 'Əsas', path: '/' }, ...(seo.breadcrumb ?? [])]
+  const trail = seo.breadcrumb ?? []
   return `
       <div id="seo-fallback" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
         <nav aria-label="Naviqasiya">
-        ${crawlableNav()}
+        ${crawlableNav(seo.locale)}
         </nav>
-        <nav aria-label="Səhifə yolu">
-        ${trail.map((c) => `<a href="${esc(c.path)}">${esc(c.name)}</a>`).join('\n        ')}
+        <nav aria-label="Breadcrumb">
+        ${trail.map((c) => `<a href="${esc(localizePath(c.path, seo.locale))}">${esc(c.name)}</a>`).join('\n        ')}
         </nav>
         <main>
           <h1>${esc(seo.title.replace(/\s*\|\s*Abacus Audit$/, ''))}</h1>
@@ -145,31 +142,33 @@ function buildPage(shell, seo, faq) {
   // left the rest of the document — app script included — inside an
   // unterminated comment and rendered a blank page.
   html = html.replace(/^[ \t]*<title>[\s\S]*?<\/title>[ \t]*\n?/im, '')
-  html = html.replace(/^[ \t]*<meta\s+name="description"[^>]*>[ \t]*\n?/im, '')
+  html = html.replace(/^[ \t]*<meta\b[^>]*\bname="description"[^>]*>[ \t]*\n?/im, '')
 
+  html = html.replace(/<html lang="[^"]*">/, `<html lang="${seo.locale}">`)
   html = html.replace('</head>', `  ${headFor(seo, faq)}\n  </head>`)
   html = html.replace('<div id="root"></div>', `<div id="root">${fallbackBody(seo)}</div>`)
 
   return html
 }
 
+/** Sitemap with every language version listed against each other (xhtml:link). */
 function sitemap(routes) {
-  const today = new Date().toISOString().slice(0, 10)
-  const priority = (path) => (path === '/' ? '1.0' : path.split('/').length > 2 ? '0.7' : '0.8')
-
   const urls = routes
-    .map(
-      (r) => `  <url>
-    <loc>${esc(`${SITE_URL}${r.path === '/' ? '/' : r.path}`)}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${r.path === '/' ? 'weekly' : 'monthly'}</changefreq>
-    <priority>${priority(r.path)}</priority>
-  </url>`,
-    )
+    .filter((r) => !r.noindex)
+    .map((r) => {
+      const alternates = alternatesFor(r)
+        .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`)
+        .join('\n')
+      const lastmod = r.lastmod ? `\n    <lastmod>${esc(r.lastmod.slice(0, 10))}</lastmod>` : ''
+      return `  <url>
+    <loc>${esc(pageUrl(r.path, r.locale))}</loc>${lastmod}
+${alternates}
+  </url>`
+    })
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>
 `
@@ -224,36 +223,52 @@ async function fetchBlogPosts() {
   }
 }
 
-/** Mirrors localizeBlogPost in src/lib/localize.ts, with Azerbaijani as the default. */
-function blogRouteFromRow(row) {
-  const pick = (i18n, fallback) => i18n?.az || fallback || ''
-  const seo = blogPostSeo({
-    slug: row.slug,
-    title: pick(row.title_i18n, row.title),
-    excerpt: pick(row.excerpt_i18n, row.excerpt),
-    category: pick(row.category_i18n, row.category),
-    cover_image_url: row.cover_image_url,
-    published_at: row.published_at,
-    post_type: row.post_type,
-  })
-  return { ...seo, body: pick(row.content_i18n, row.content) }
+/**
+ * One route per language a post is translated into (Azerbaijani always).
+ * Mirrors localizeBlogPost in src/lib/localize.ts.
+ */
+function blogRoutesFromRow(row) {
+  const pick = (i18n, fallback, locale) => i18n?.[locale]?.trim() || i18n?.az || fallback || ''
+  const translations = LOCALES.filter((l) => l === 'az' || Boolean(row.title_i18n?.[l]?.trim()))
+  return translations.map((locale) => ({
+    ...blogPostSeo(
+      {
+        slug: row.slug,
+        title: pick(row.title_i18n, row.title, locale),
+        excerpt: pick(row.excerpt_i18n, row.excerpt, locale),
+        category: pick(row.category_i18n, row.category, locale),
+        cover_image_url: row.cover_image_url,
+        published_at: row.published_at,
+        post_type: row.post_type,
+        translations,
+      },
+      locale,
+    ),
+    body: pick(row.content_i18n, row.content, locale),
+  }))
+}
+
+/** dist path for a page: "/" → dist/index.html, "/ru/xidmetler" → dist/ru/xidmetler/index.html. */
+function outPathFor(seo) {
+  const url = localizePath(seo.path, seo.locale)
+  return url === '/' ? join(dist, 'index.html') : join(dist, url.replace(/^\/|\/$/g, ''), 'index.html')
 }
 
 async function main() {
   const shellPath = join(dist, 'index.html')
   const shell = await readFile(shellPath, 'utf8')
-  const blogRoutes = (await fetchBlogPosts()).map(blogRouteFromRow)
-  const routes = [...allRoutes(), ...blogRoutes]
-  console.log(`SEO: ${blogRoutes.length} published blog articles`)
+  const blogRoutes = (await fetchBlogPosts()).flatMap(blogRoutesFromRow)
+  const routes = [...LOCALES.flatMap((l) => allRoutes(l)), ...blogRoutes]
+  console.log(`SEO: ${blogRoutes.length} blog article pages (all languages)`)
 
   const faq = await fetchFaq()
   console.log(faq ? `SEO: FAQ schema from CMS (${faq.length})` : 'SEO: FAQ schema from static fallback')
 
   for (const seo of routes) {
-    const html = buildPage(shell, seo, faq)
-    const outPath =
-      seo.path === '/' ? shellPath : join(dist, seo.path.replace(/^\//, ''), 'index.html')
-
+    // The CMS FAQ text is Azerbaijani; other languages carry no FAQ markup
+    // rather than markup that doesn't match the page.
+    const html = buildPage(shell, seo, seo.locale === 'az' ? faq : [])
+    const outPath = outPathFor(seo)
     await mkdir(dirname(outPath), { recursive: true })
     await writeFile(outPath, html, 'utf8')
   }
@@ -261,7 +276,7 @@ async function main() {
   await writeFile(join(dist, 'sitemap.xml'), sitemap(routes), 'utf8')
   await writeFile(join(dist, 'robots.txt'), robots, 'utf8')
 
-  console.log(`SEO: prerendered ${routes.length} routes + sitemap.xml + robots.txt`)
+  console.log(`SEO: prerendered ${routes.length} pages + sitemap.xml + robots.txt`)
 }
 
 await main()

@@ -6,13 +6,16 @@ import { getMediaUrl } from "../../lib/media"
 
 const HOLD_MS = 2000
 
+/** Once per page load: switching language remounts the site but must not replay the intro. */
+let played = false
+
 /**
  * First-paint intro: the logo alone on the dark field with a hairline that
  * fills underneath, while the page mounts and fetches behind it. The panel
  * then lifts away upward to reveal the site. Runs once per full page load.
  */
 export function Splash() {
-  const [visible, setVisible] = useState(() => !prefersReducedMotion())
+  const [visible, setVisible] = useState(() => !played && !prefersReducedMotion())
   const { data: media } = useMediaAssets()
   const logoUrl = getMediaUrl(media, "logo")
 
@@ -24,7 +27,10 @@ export function Splash() {
   }, [visible])
 
   useEffect(() => {
-    if (!visible) document.documentElement.style.overflow = ""
+    if (!visible) {
+      played = true
+      document.documentElement.style.overflow = ""
+    }
   }, [visible])
 
   return (

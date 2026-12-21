@@ -123,6 +123,9 @@ export function localizeBlogPost(row: Row, locale: Locale): BlogPost {
     post_type: row.post_type as BlogPost['post_type'],
     cover_image_url: row.cover_image_url as string,
     published_at: row.published_at as string,
+    translations: (['az', 'en', 'ru'] as const).filter(
+      (l) => l === 'az' || Boolean((row.title_i18n as I18nText | undefined)?.[l]?.trim()),
+    ),
   }
 }
 

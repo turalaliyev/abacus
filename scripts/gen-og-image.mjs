@@ -19,7 +19,7 @@ const outPath = join(root, 'public/og-image.jpg')
 const svg = await readFile(svgPath)
 await sharp(svg, { density: 220 })
   .resize(1200, 630)
-  .flatten({ background: '#0c2340' })
+  .flatten({ background: '#0d110e' })
   .jpeg({ quality: 90 })
   .toFile(outPath)
 

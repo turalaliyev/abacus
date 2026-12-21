@@ -1,5 +1,7 @@
 import { lazy, Suspense } from "react"
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
+import { localeBase, localeFromPath } from "./lib/localePath"
 import { Seo } from "./components/seo/Seo"
 import { SmoothScroll } from "./components/ui/SmoothScroll"
 import { Splash } from "./components/ui/Splash"
@@ -53,8 +55,14 @@ function PublicSite() {
 }
 
 function App() {
+  // Re-render on language change: the i18n handler has already moved the URL
+  // to the new /en or /ru prefix, and the router is re-keyed on that prefix
+  // so every <Link to="/xidmetler"> resolves inside the current language.
+  useTranslation()
+  const basename = localeBase(localeFromPath(window.location.pathname) ?? "az")
+
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename} key={basename}>
       <Routes>
         <Route
           path="/admin/*"
