@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { Layout, Menu, Button, Avatar, Dropdown, theme } from 'antd'
+import { Layout, Menu, Button, Avatar, Dropdown } from 'antd'
 import {
   DashboardOutlined,
   SettingOutlined,
@@ -52,7 +52,6 @@ export function AdminLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const { user, signOut } = useAuth()
-  const { token } = theme.useToken()
 
   const menuItems = useMemo(
     () => MENU_KEYS.map((item) => ({ key: item.key, icon: item.icon, label: t(item.labelKey) })),
@@ -73,16 +72,16 @@ export function AdminLayout() {
         onCollapse={setCollapsed}
         width={SIDER_WIDTH}
         collapsedWidth={SIDER_COLLAPSED_WIDTH}
-        className="admin-sider !bg-ink-950"
-        style={{ background: '#0a0a0d' }}
+        className="admin-sider"
+        style={{ background: '#0d110e' }}
       >
-        <div className="flex h-16 shrink-0 items-center gap-2 px-4">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent-500 font-bold text-ink-950">
+        <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/[0.06] px-5">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#b9d3a0]/30 bg-[#3f5e3a] text-sm font-semibold text-[#eef1ea]">
             A
           </div>
           {!collapsed && (
-            <span className="text-sm font-semibold text-white">
-              Abacus <span className="text-accent-500">{t('common.admin')}</span>
+            <span className="text-sm font-semibold tracking-tight text-[#eef1ea]">
+              Abacus <span className="font-normal text-[#b9d3a0]">{t('common.admin')}</span>
             </span>
           )}
         </div>
@@ -100,9 +99,18 @@ export function AdminLayout() {
 
       <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', transition: 'margin-left 0.2s' }}>
         <Header
-          className="sticky top-0 z-20 flex items-center justify-end gap-4 px-6"
-          style={{ background: token.colorBgContainer, padding: '0 24px' }}
+          className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-[#e6ebe2] backdrop-blur"
+          style={{ background: 'rgba(255,255,255,0.85)', padding: '0 32px', lineHeight: 'normal', height: 64 }}
         >
+          <span className="flex items-center gap-2 text-[13px] text-[#98a394]">
+            Abacus
+            <span aria-hidden>/</span>
+            <span className="font-medium text-[#151c16]">{menuItems.find((m) => m.key === selectedKey)?.label}</span>
+          </span>
+          <div className="flex items-center gap-3">
+          <a href="/" target="_blank" rel="noreferrer" className="hidden text-xs font-medium !text-[#3f5e3a] hover:underline sm:inline">
+            abacusaudit.az ↗
+          </a>
           <LanguageSwitcher />
           <Dropdown
             menu={{
@@ -117,12 +125,13 @@ export function AdminLayout() {
             }}
           >
             <Button type="text" className="flex items-center gap-2">
-              <Avatar size="small" icon={<UserOutlined />} className="!bg-ink-900" />
+              <Avatar size="small" icon={<UserOutlined />} className="!bg-[#3f5e3a]" />
               <span className="hidden sm:inline">{user?.email}</span>
             </Button>
           </Dropdown>
+          </div>
         </Header>
-        <Content className="m-4 rounded-xl bg-white p-6 shadow-sm md:m-6">
+        <Content className="admin-content mx-auto w-full max-w-[1400px] p-4 md:p-8">
           <Outlet />
         </Content>
       </Layout>

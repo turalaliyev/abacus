@@ -40,5 +40,29 @@
     "saved": "Parametrlər saxlanıldı",
     "heroHint": "Hero video və loqo üçün Media fayllar bölməsindən istifadə edin (hero_video, logo).",
     "paragraphsHint": "Paraqrafları boş sətirlə ayırın"
+  },
+  "table": {
+    "search": "Axtar…",
+    "all": "Hamısı",
+    "published": "Dərc olunub",
+    "hidden": "Gizli",
+    "actions": "Əməliyyatlar",
+    "total": "Cəmi",
+    "items": "qeyd",
+    "confirmDelete": "Bu qeydi silmək istəyirsiniz?",
+    "confirmDeleteHint": "Bu əməliyyat geri qaytarıla bilməz.",
+    "delete": "Sil",
+    "cancel": "Ləğv et",
+    "empty": "Heç nə tapılmadı",
+    "emptyHint": "Yeni qeyd əlavə edin və ya axtarışı dəyişin.",
+    "topLevel": "Əsas menyu",
+    "subItems": "alt bölmə",
+    "preview": "Önizləmə",
+    "refresh": "Yenilə",
+    "status": "Status"
+  },
+  "i18nField": {
+    "filled": "Doldurulub",
+    "empty": "Boşdur"
   }
 }

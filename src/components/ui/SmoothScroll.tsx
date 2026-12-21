@@ -1,5 +1,4 @@
 import { useEffect } from "react"
-import { useLocation } from "react-router-dom"
 import Lenis from "lenis"
 import { prefersReducedMotion } from "../../lib/motion"
 
@@ -18,8 +17,6 @@ export function scrollToTop(immediate = true) {
  * is exactly the kind of thing that setting is asking us not to do.
  */
 export function SmoothScroll() {
-  const { pathname } = useLocation()
-
   useEffect(() => {
     if (prefersReducedMotion()) return
 
@@ -45,10 +42,9 @@ export function SmoothScroll() {
     }
   }, [])
 
-  // Route changes must reset the scroller, not just the window.
-  useEffect(() => {
-    scrollToTop(true)
-  }, [pathname])
+  // Route changes reset the scroller from <Layout>, once the leaving page's
+  // transition has finished — resetting here would jump the old page to the
+  // top while it is still fading out.
 
   return null
 }

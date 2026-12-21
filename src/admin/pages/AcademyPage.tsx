@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  Table,
   Button,
   Modal,
   Form,
   InputNumber,
   Select,
   Switch,
-  Space,
   Card,
+  Tag,
   Tabs,
   message,
   Spin,
 } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useCrud } from '../hooks/useCrud'
+import { DataTable, OrderBadge } from '../components/DataTable'
 import { PageHeader } from '../components/MediaUrlInput'
 import { I18nInput, I18nRichText } from '../components/I18nFields'
 import {
@@ -190,38 +190,30 @@ function QuizQuestionsTab() {
           {t('common.add')}
         </Button>
       </div>
-      <Table
+      <DataTable<AcademyQuizQuestionRow>
         loading={query.isLoading}
-        dataSource={query.data}
-        rowKey="id"
+        data={query.data}
+        searchKeys={['question']}
+        statusKey="is_active"
+        onToggleStatus={(row, v) => update.mutate({ id: row.id, is_active: v })}
+        onEdit={openModal}
+        onDelete={(row) => remove.mutate(row.id)}
         columns={[
+          { title: t('common.order'), dataIndex: 'sort_order', width: 70, align: 'center', render: (v) => <OrderBadge value={v} /> },
           {
             title: 'Sual',
             dataIndex: 'question',
-            render: (_, row) => row.question_i18n?.az || row.question,
+            render: (_, row) => (
+              <span className="line-clamp-2 max-w-[620px] text-[#151c16]">{row.question_i18n?.az || row.question}</span>
+            ),
           },
           {
             title: 'Mövzu',
             dataIndex: 'topic',
-            width: 140,
-            render: (topic) => TOPICS.find((x) => x.value === topic)?.label ?? topic,
-          },
-          { title: t('common.order'), dataIndex: 'sort_order', width: 70 },
-          {
-            title: t('common.active'),
-            dataIndex: 'is_active',
-            width: 70,
-            render: (v) => (v ? t('common.yes') : t('common.no')),
-          },
-          {
-            title: '',
-            width: 100,
-            render: (_, row) => (
-              <Space>
-                <Button icon={<EditOutlined />} size="small" onClick={() => openModal(row)} />
-                <Button icon={<DeleteOutlined />} size="small" danger onClick={() => remove.mutate(row.id)} />
-              </Space>
-            ),
+            width: 170,
+            filters: TOPICS.map((x) => ({ text: x.label, value: x.value })),
+            onFilter: (value, row) => row.topic === value,
+            render: (topic) => <Tag bordered={false} color="green">{TOPICS.find((x) => x.value === topic)?.label ?? topic}</Tag>,
           },
         ]}
       />

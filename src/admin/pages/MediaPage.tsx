@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Table, Button, Modal, Form, Input, Select, Space, Image, Tag } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Button, Modal, Form, Input, Select, Image, Tag } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { useCrud } from '../hooks/useCrud'
+import { CodeChip, DataTable } from '../components/DataTable'
 import { PageHeader, MediaUrlInput } from '../components/MediaUrlInput'
 import type { MediaAsset } from '../types/database'
 
@@ -42,42 +43,48 @@ export function MediaPage() {
           </Button>
         }
       />
-      <Table
+      <DataTable<MediaAsset>
         loading={query.isLoading}
-        dataSource={query.data}
-        rowKey="id"
+        data={query.data}
+        searchKeys={['key', 'alt_text', 'url']}
+        onEdit={openModal}
+        onDelete={(row) => remove.mutate(row.id)}
         columns={[
-          { title: 'Açar (key)', dataIndex: 'key', render: (k) => <Tag color="gold">{k}</Tag> },
           {
             title: 'Önizləmə',
             dataIndex: 'url',
+            width: 120,
             render: (url, row) =>
               url ? (
                 row.media_type === 'video' ? (
-                  <video src={url} className="h-12 w-20 rounded object-cover" />
+                  <video src={url} muted className="h-12 w-20 rounded-lg border border-[#e6ebe2] object-cover" />
                 ) : (
-                  <Image src={url} width={48} height={48} className="rounded object-cover" />
+                  <Image src={url} width={80} height={48} className="rounded-lg border border-[#e6ebe2] bg-white object-contain" />
                 )
               ) : (
-                <span className="text-slate-400">—</span>
+                <span className="text-[#98a394]">—</span>
               ),
           },
-          { title: 'Tip', dataIndex: 'media_type' },
-          { title: 'Alt mətn', dataIndex: 'alt_text', ellipsis: true },
           {
-            title: 'Əməliyyat',
-            width: 120,
-            render: (_, row) => (
-              <Space>
-                <Button icon={<EditOutlined />} size="small" onClick={() => openModal(row)} />
-                <Button
-                  icon={<DeleteOutlined />}
-                  size="small"
-                  danger
-                  onClick={() => remove.mutate(row.id)}
-                />
-              </Space>
+            title: 'Açar (key)',
+            dataIndex: 'key',
+            render: (k, row) => (
+              <div>
+                <CodeChip>{k}</CodeChip>
+                {row.alt_text && <div className="mt-1 max-w-[320px] truncate text-xs text-[#6b7568]">{row.alt_text}</div>}
+              </div>
             ),
+          },
+          {
+            title: 'Tip',
+            dataIndex: 'media_type',
+            width: 110,
+            filters: [
+              { text: 'image', value: 'image' },
+              { text: 'video', value: 'video' },
+            ],
+            onFilter: (value, row) => row.media_type === value,
+            render: (v) => <Tag bordered={false} color={v === 'video' ? 'gold' : 'green'}>{v}</Tag>,
           },
         ]}
       />

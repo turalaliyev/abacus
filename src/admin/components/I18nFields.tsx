@@ -1,26 +1,59 @@
 import { useState } from 'react'
-import { Input, Segmented } from 'antd'
+import { Input, Tooltip } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { I18nText, Locale } from '../lib/i18nContent'
 import { LOCALES } from '../lib/i18nContent'
 import { RichTextEditor } from './RichTextEditor'
 
 const { TextArea } = Input
 
+const NATIVE_NAMES: Record<Locale, string> = { az: 'Azərbaycanca', en: 'English', ru: 'Русский' }
+
+function hasText(v?: string) {
+  return Boolean(v && v.replace(/<[^>]+>/g, '').trim())
+}
+
+/**
+ * Tabs for the content language of one field. Each tab shows whether that
+ * translation is filled in, so a missing EN/RU text is visible without
+ * clicking through.
+ */
 function LangTabs({
   lang,
   onLangChange,
+  value,
 }: {
   lang: Locale
   onLangChange: (l: Locale) => void
+  value: I18nText
 }) {
+  const { t } = useTranslation()
   return (
-    <Segmented
-      size="small"
-      className="mb-2"
-      options={LOCALES.map((l) => ({ value: l.code, label: l.label }))}
-      value={lang}
-      onChange={(k) => onLangChange(k as Locale)}
-    />
+    <div role="tablist" className="mb-2 inline-flex items-center gap-1 rounded-[10px] bg-[#f1f4ee] p-1">
+      {LOCALES.map((l) => {
+        const active = l.code === lang
+        const filled = hasText(value[l.code])
+        return (
+          <Tooltip key={l.code} title={`${NATIVE_NAMES[l.code]} · ${filled ? t('i18nField.filled') : t('i18nField.empty')}`}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onLangChange(l.code)}
+              className={`flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[12px] font-semibold leading-none transition-colors ${
+                active ? 'bg-white text-[#151c16] shadow-[0_1px_2px_rgba(21,28,22,0.1)]' : 'text-[#6b7568] hover:text-[#151c16]'
+              }`}
+            >
+              <span
+                aria-hidden
+                className={`h-1.5 w-1.5 rounded-full ${filled ? 'bg-[#4c7046]' : 'border border-[#c9d1c4] bg-transparent'}`}
+              />
+              {l.label}
+            </button>
+          </Tooltip>
+        )
+      })}
+    </div>
   )
 }
 
@@ -36,7 +69,7 @@ export function I18nInput({
 
   return (
     <div>
-      <LangTabs lang={lang} onLangChange={setLang} />
+      <LangTabs lang={lang} onLangChange={setLang} value={v} />
       <Input
         value={v[lang] ?? ''}
         onChange={(e) => onChange?.({ ...v, [lang]: e.target.value })}
@@ -59,7 +92,7 @@ export function I18nTextArea({
 
   return (
     <div>
-      <LangTabs lang={lang} onLangChange={setLang} />
+      <LangTabs lang={lang} onLangChange={setLang} value={v} />
       <TextArea
         rows={rows}
         value={v[lang] ?? ''}
@@ -95,7 +128,7 @@ export function I18nRichText({
 
   return (
     <div>
-      <LangTabs lang={lang} onLangChange={setLang} />
+      <LangTabs lang={lang} onLangChange={setLang} value={v} />
       <RichTextEditor
         key={lang}
         value={v[lang] ?? ''}

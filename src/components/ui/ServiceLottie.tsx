@@ -38,7 +38,7 @@ export function ServiceLottie({
 
   return (
     <div
-      className="w-full overflow-hidden rounded-2xl bg-slate-50 p-4 sm:p-6"
+      className="glass w-full overflow-hidden rounded-[28px] p-4 sm:p-6"
       aria-hidden
     >
       <DotLottieReact src={src} loop autoplay className="h-64 w-full sm:h-72 lg:h-80" />

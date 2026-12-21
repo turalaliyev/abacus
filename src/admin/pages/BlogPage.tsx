@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Table, Button, Modal, Form, Input, Select, Switch, DatePicker, Space } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Button, Modal, Form, Input, Select, Switch, DatePicker, Tag, Tooltip } from 'antd'
+import { EyeOutlined, PlusOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useCrud } from '../hooks/useCrud'
+import { DataTable, MediaCell } from '../components/DataTable'
 import { PageHeader, MediaUrlInput } from '../components/MediaUrlInput'
 import { I18nInput, I18nRichText, I18nTextArea } from '../components/I18nFields'
 import { prepareI18nSave, rowToFormI18n } from '../lib/i18nForm'
@@ -44,25 +45,46 @@ export function BlogPage() {
   return (
     <div>
       <PageHeader title={t('nav.blog')} extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>{t('common.add')}</Button>} />
-      <Table
+      <DataTable<BlogPost>
         loading={query.isLoading}
-        dataSource={query.data}
-        rowKey="id"
+        data={query.data}
+        searchKeys={['title', 'category', 'slug']}
+        statusKey="is_published"
+        onToggleStatus={(row, v) => update.mutate({ id: row.id, is_published: v })}
+        onEdit={openModal}
+        onDelete={(row) => remove.mutate(row.id)}
+        rowActions={(row) => (
+          <Tooltip title={t('table.preview')}>
+            <Button size="small" icon={<EyeOutlined />} href={`/bloq/${row.slug}`} target="_blank" />
+          </Tooltip>
+        )}
         columns={[
-          { title: t('common.title'), dataIndex: 'title', ellipsis: true },
-          { title: 'Kateqoriya', dataIndex: 'category', width: 120 },
-          { title: 'Tip', dataIndex: 'post_type', width: 120 },
-          { title: 'Tarix', dataIndex: 'published_at', width: 120, render: (d) => dayjs(d).format('DD.MM.YYYY') },
-          { title: t('common.active'), dataIndex: 'is_published', width: 70, render: (v) => (v ? t('common.yes') : t('common.no')) },
           {
-            title: '',
-            width: 100,
-            render: (_, row) => (
-              <Space>
-                <Button icon={<EditOutlined />} size="small" onClick={() => openModal(row)} />
-                <Button icon={<DeleteOutlined />} size="small" danger onClick={() => remove.mutate(row.id)} />
-              </Space>
+            title: t('common.title'),
+            dataIndex: 'title',
+            render: (_, row) => <MediaCell src={row.cover_image_url} title={row.title} subtitle={row.category} />,
+          },
+          {
+            title: 'Tip',
+            dataIndex: 'post_type',
+            width: 150,
+            filters: [
+              { text: 'Xəbərlər', value: 'xeberler' },
+              { text: 'Qanunvericilik', value: 'qanunvericilik' },
+            ],
+            onFilter: (value, row) => row.post_type === value,
+            render: (v) => (
+              <Tag bordered={false} color={v === 'xeberler' ? 'green' : 'gold'}>
+                {v === 'xeberler' ? 'Xəbərlər' : 'Qanunvericilik'}
+              </Tag>
             ),
+          },
+          {
+            title: 'Tarix',
+            dataIndex: 'published_at',
+            width: 130,
+            sorter: (a, b) => dayjs(a.published_at).valueOf() - dayjs(b.published_at).valueOf(),
+            render: (d) => <span className="tabular-nums text-[#6b7568]">{dayjs(d).format('DD.MM.YYYY')}</span>,
           },
         ]}
       />

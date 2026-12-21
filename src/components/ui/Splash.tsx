@@ -4,14 +4,12 @@ import { EASE, prefersReducedMotion } from "../../lib/motion"
 import { useMediaAssets } from "../../hooks/useSiteData"
 import { getMediaUrl } from "../../lib/media"
 
-const HOLD_MS = 2200
+const HOLD_MS = 2000
 
 /**
- * First-paint intro: the same logo shown in the navbar, alone on a clean
- * field, while the real page mounts and fetches its data behind it — then a
- * single fade reveals the site. Runs once per full page load (this component
- * itself only mounts once, on boot) — client-side route changes never see it
- * again.
+ * First-paint intro: the logo alone on the dark field with a hairline that
+ * fills underneath, while the page mounts and fetches behind it. The panel
+ * then lifts away upward to reveal the site. Runs once per full page load.
  */
 export function Splash() {
   const [visible, setVisible] = useState(() => !prefersReducedMotion())
@@ -33,22 +31,32 @@ export function Splash() {
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="fixed inset-0 z-[100] grid place-items-center bg-cream"
+          initial={{ y: 0 }}
+          exit={{ y: "-100%" }}
+          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+          className="fixed inset-0 z-[100] grid place-items-center bg-night"
           aria-hidden
         >
-          {logoUrl && (
-            <motion.img
-              src={logoUrl}
-              alt="Abacus Audit"
-              initial={{ opacity: 0, scale: 0.88 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, ease: EASE }}
-              className="h-20 w-auto"
-            />
-          )}
+          <div className="flex flex-col items-center gap-8">
+            {/* Blur animates on the wrapper: an inline filter on the <img>
+                would override the .logo-mono recolouring filter. */}
+            <motion.div
+              initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.8, ease: EASE }}
+            >
+              <img src={logoUrl || "/logo.png"} alt="Abacus Audit" className="logo-mono h-14 w-auto sm:h-16" />
+            </motion.div>
+            <div className="h-px w-40 overflow-hidden bg-bone/10">
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: HOLD_MS / 1000 - 0.2, ease: [0.65, 0, 0.35, 1] }}
+                className="h-full origin-left bg-sage shadow-[var(--shadow-glow)]"
+              />
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

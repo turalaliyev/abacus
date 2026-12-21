@@ -40,5 +40,29 @@
     "saved": "Settings saved",
     "heroHint": "Use Media files for hero video and logo (hero_video, logo).",
     "paragraphsHint": "Separate paragraphs with a blank line"
+  },
+  "table": {
+    "search": "Search…",
+    "all": "All",
+    "published": "Published",
+    "hidden": "Hidden",
+    "actions": "Actions",
+    "total": "Total",
+    "items": "records",
+    "confirmDelete": "Delete this record?",
+    "confirmDeleteHint": "This cannot be undone.",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "empty": "Nothing found",
+    "emptyHint": "Add a new record or change your search.",
+    "topLevel": "Top level",
+    "subItems": "sub-items",
+    "preview": "Preview",
+    "refresh": "Refresh",
+    "status": "Status"
+  },
+  "i18nField": {
+    "filled": "Filled in",
+    "empty": "Empty"
   }
 }

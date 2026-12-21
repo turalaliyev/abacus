@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Table, Button, Modal, Form, Input, InputNumber, Space } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Button, Modal, Form, Input, InputNumber } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useCrud } from '../hooks/useCrud'
+import { DataTable, OrderBadge } from '../components/DataTable'
 import { PageHeader } from '../components/MediaUrlInput'
 import { I18nInput } from '../components/I18nFields'
 import { prepareI18nSave, rowToFormI18n } from '../lib/i18nForm'
@@ -34,25 +35,26 @@ export function StatsPage() {
   return (
     <div>
       <PageHeader title={t('nav.stats')} extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>{t('common.add')}</Button>} />
-      <Table
+      <DataTable<Stat>
         loading={query.isLoading}
-        dataSource={query.data}
-        rowKey="id"
+        data={query.data}
+        searchKeys={['label']}
+        onEdit={openModal}
+        onDelete={(row) => remove.mutate(row.id)}
         columns={[
-          { title: 'Dəyər', dataIndex: 'value' },
-          { title: 'Suffix', dataIndex: 'suffix', width: 80 },
-          { title: t('common.label'), dataIndex: 'label' },
-          { title: t('common.order'), dataIndex: 'sort_order', width: 70 },
           {
-            title: '',
-            width: 100,
-            render: (_, row) => (
-              <Space>
-                <Button icon={<EditOutlined />} size="small" onClick={() => openModal(row)} />
-                <Button icon={<DeleteOutlined />} size="small" danger onClick={() => remove.mutate(row.id)} />
-              </Space>
+            title: 'Dəyər',
+            dataIndex: 'value',
+            width: 140,
+            render: (v, row) => (
+              <span className="text-xl font-semibold tabular-nums text-[#151c16]">
+                {v}
+                <span className="text-[#3f5e3a]">{row.suffix}</span>
+              </span>
             ),
           },
+          { title: t('common.label'), dataIndex: 'label' },
+          { title: t('common.order'), dataIndex: 'sort_order', width: 80, align: 'center', render: (v) => <OrderBadge value={v} /> },
         ]}
       />
       <Modal title={editing ? t('common.edit') : t('common.add')} open={open} onCancel={() => setOpen(false)} onOk={onSave}>

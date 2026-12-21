@@ -15,14 +15,14 @@ export function RichText({ content, className = '' }: RichTextProps) {
   if (isHtmlContent(content)) {
     return (
       <div
-        className={`rich-text text-lg leading-relaxed text-slate-600 ${className}`}
+        className={`rich-text text-[17px] leading-[1.75] text-mist ${className}`}
         dangerouslySetInnerHTML={{ __html: content }}
       />
     )
   }
 
   return (
-    <div className={`space-y-4 text-lg leading-relaxed text-slate-600 ${className}`}>
+    <div className={`space-y-4 text-[17px] leading-[1.75] text-mist ${className}`}>
       {content.split(/\n\n+/).map((p, i) => (
         <p key={i}>{p}</p>
       ))}

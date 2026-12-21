@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { SectionTitle } from "../ui/SectionTitle"
-import { AnimatedSection } from "../ui/AnimatedSection"
+import { AnimatedSection, StaggerContainer, StaggerItem } from "../ui/AnimatedSection"
 import { Button } from "../ui/Button"
 import { useLocalizedFaqItems } from "../../hooks/useLocalizedData"
 
@@ -17,39 +17,60 @@ export function FaqSection() {
   if (!faqItems?.length) return null
 
   return (
-    <section className="bg-slate-50 py-20 lg:py-28">
-      <div className="mx-auto max-w-3xl px-4 lg:px-8">
-        <SectionTitle
-          eyebrow={t("sections.faqEyebrow")}
-          title={t("sections.faqTitle")}
-          subtitle={t("sections.faqSubtitle")}
-        />
-
-        <AnimatedSection className="space-y-3">
-          {faqItems.map((item) => (
-            <details
-              key={item.id}
-              name="faq"
-              className="group rounded-2xl border border-slate-200 bg-cream px-6 transition-colors duration-300 open:border-accent-300 hover:border-accent-300"
-            >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
-                {item.question}
-                <Plus
-                  className="h-5 w-5 shrink-0 text-accent-500 transition-transform duration-300 group-open:rotate-45"
-                  aria-hidden
-                />
-              </summary>
-              <p className="pb-5 leading-relaxed text-slate-600">{item.answer}</p>
-            </details>
-          ))}
-        </AnimatedSection>
-
-        <AnimatedSection className="mt-10 text-center">
-          <p className="text-slate-600">{t("sections.faqMoreQuestions")}</p>
-          <div className="mt-5 flex justify-center">
-            <Button to="/elaqe">{t("common.contactUs")}</Button>
+    <section className="bg-night py-24 lg:py-36">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:gap-10 lg:px-8">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-32">
+            <SectionTitle
+              align="left"
+              eyebrow={t("sections.faqEyebrow")}
+              title={t("sections.faqTitle")}
+              subtitle={t("sections.faqSubtitle")}
+              className="!mb-10"
+            />
+            <AnimatedSection className="glass hidden rounded-[24px] p-6 lg:block">
+              <p className="text-[15px] text-bone">{t("sections.faqMoreQuestions")}</p>
+              <div className="mt-5">
+                <Button to="/elaqe" size="sm">
+                  {t("common.contactUs")}
+                </Button>
+              </div>
+            </AnimatedSection>
           </div>
-        </AnimatedSection>
+        </div>
+
+        <StaggerContainer stagger={0.06} className="space-y-3 lg:col-span-7">
+          {faqItems.map((item, i) => (
+            <StaggerItem key={item.id}>
+              <details
+                name="faq"
+                className="group rounded-[22px] border border-bone/8 bg-forest px-6 transition-colors duration-500 open:border-sage/25 open:bg-moss hover:border-bone/15"
+              >
+                <summary className="flex cursor-pointer list-none items-start gap-5 py-6 text-left [&::-webkit-details-marker]:hidden">
+                  <span className="tabular pt-1 text-[12px] font-medium text-mist group-open:text-sage">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="flex-1 text-[17px] font-medium leading-snug tracking-[-0.02em] text-bone">
+                    {item.question}
+                  </span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-bone/12 text-bone transition-all duration-500 group-open:rotate-45 group-open:border-sage/40 group-open:bg-sage group-open:text-night">
+                    <Plus className="h-4 w-4" aria-hidden />
+                  </span>
+                </summary>
+                <p className="pb-6 pl-[2.6rem] pr-12 text-[15px] leading-[1.7] text-mist">{item.answer}</p>
+              </details>
+            </StaggerItem>
+          ))}
+
+          <AnimatedSection className="glass rounded-[24px] p-6 lg:hidden">
+            <p className="text-[15px] text-bone">{t("sections.faqMoreQuestions")}</p>
+            <div className="mt-5">
+              <Button to="/elaqe" size="sm">
+                {t("common.contactUs")}
+              </Button>
+            </div>
+          </AnimatedSection>
+        </StaggerContainer>
       </div>
     </section>
   )

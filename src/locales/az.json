@@ -225,5 +225,21 @@
       "kadr": "Kadr kargüzarlığı",
       "miqrasiya": "Miqrasiya xidmətləri"
     }
+  },
+  "ui": {
+    "menu": "Menyu",
+    "close": "Bağla",
+    "viewAll": "Hamısına bax",
+    "scroll": "Aşağı sürüşdür",
+    "explore": "Kəşf et",
+    "getInTouch": "Əlaqə saxlayın",
+    "followUs": "Bizi izləyin",
+    "navigate": "Naviqasiya",
+    "backToTop": "Yuxarı qayıt",
+    "sectionsCount": "bölmə",
+    "ourTeam": "Komanda",
+    "insights": "Məqalələr",
+    "contactDetails": "Əlaqə məlumatları",
+    "map": "Xəritə"
   }
 }

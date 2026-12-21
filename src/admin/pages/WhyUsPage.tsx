@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Table, Button, Modal, Form, InputNumber, Space } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Button, Modal, Form, InputNumber } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useCrud } from '../hooks/useCrud'
+import { DataTable, OrderBadge } from '../components/DataTable'
 import { PageHeader } from '../components/MediaUrlInput'
 import { I18nInput, I18nTextArea } from '../components/I18nFields'
 import { prepareI18nSave, rowToFormI18n } from '../lib/i18nForm'
@@ -34,22 +35,22 @@ export function WhyUsPage() {
   return (
     <div>
       <PageHeader title={t('nav.whyUs')} extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>{t('common.add')}</Button>} />
-      <Table
+      <DataTable<WhyUsItem>
         loading={query.isLoading}
-        dataSource={query.data}
-        rowKey="id"
+        data={query.data}
+        searchKeys={['title', 'description']}
+        onEdit={openModal}
+        onDelete={(row) => remove.mutate(row.id)}
         columns={[
-          { title: t('common.title'), dataIndex: 'title' },
-          { title: t('common.description'), dataIndex: 'description', ellipsis: true },
-          { title: t('common.order'), dataIndex: 'sort_order', width: 70 },
+          { title: t('common.order'), dataIndex: 'sort_order', width: 70, align: 'center', render: (v) => <OrderBadge value={v} /> },
           {
-            title: '',
-            width: 100,
+            title: t('common.title'),
+            dataIndex: 'title',
             render: (_, row) => (
-              <Space>
-                <Button icon={<EditOutlined />} size="small" onClick={() => openModal(row)} />
-                <Button icon={<DeleteOutlined />} size="small" danger onClick={() => remove.mutate(row.id)} />
-              </Space>
+              <div className="max-w-[560px]">
+                <div className="font-medium text-[#151c16]">{row.title}</div>
+                <div className="line-clamp-2 text-xs text-[#6b7568]">{row.description}</div>
+              </div>
             ),
           },
         ]}

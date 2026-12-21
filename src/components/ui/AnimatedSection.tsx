@@ -1,14 +1,6 @@
 import { motion, type Variants } from "motion/react"
 import type { ReactNode } from "react"
-
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 32 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-  },
-}
+import { EASE, appear } from "../../lib/motion"
 
 type AnimatedSectionProps = {
   children: ReactNode
@@ -16,21 +8,26 @@ type AnimatedSectionProps = {
   delay?: number
 }
 
+/** Rises 40px out of a soft blur when scrolled into view. */
 export function AnimatedSection({ children, className = "", delay = 0 }: AnimatedSectionProps) {
+  const variants: Variants = {
+    hidden: appear.hidden,
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transitionEnd: { filter: "none" },
+      transition: { duration: 0.9, ease: EASE, delay },
+    },
+  }
+
   return (
     <motion.div
       className={className}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-80px" }}
-      variants={{
-        hidden: { opacity: 0, y: 32 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1], delay },
-        },
-      }}
+      variants={variants}
     >
       {children}
     </motion.div>
@@ -40,9 +37,11 @@ export function AnimatedSection({ children, className = "", delay = 0 }: Animate
 export function StaggerContainer({
   children,
   className = "",
+  stagger = 0.08,
 }: {
   children: ReactNode
   className?: string
+  stagger?: number
 }) {
   return (
     <motion.div
@@ -52,7 +51,7 @@ export function StaggerContainer({
       viewport={{ once: true, margin: "-60px" }}
       variants={{
         hidden: {},
-        visible: { transition: { staggerChildren: 0.1 } },
+        visible: { transition: { staggerChildren: stagger } },
       }}
     >
       {children}
@@ -68,7 +67,7 @@ export function StaggerItem({
   className?: string
 }) {
   return (
-    <motion.div className={className} variants={fadeUp}>
+    <motion.div className={className} variants={appear}>
       {children}
     </motion.div>
   )

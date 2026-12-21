@@ -1,10 +1,11 @@
 import { useParams } from "react-router-dom"
-import { ArrowLeft, CalendarDays } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { PageHeader } from "../components/ui/PageHeader"
 import { Button } from "../components/ui/Button"
 import { RichText } from "../components/ui/RichText"
 import { Skeleton } from "../components/ui/Skeleton"
+import { AnimatedSection } from "../components/ui/AnimatedSection"
 import { useMediaAssets } from "../hooks/useSiteData"
 import { useLocalizedBlogPosts } from "../hooks/useLocalizedData"
 import { formatBlogDate, getMediaUrl } from "../lib/media"
@@ -30,43 +31,48 @@ export function BlogPost() {
 
   return (
     <>
-      <PageHeader
-        title={post?.title ?? ""}
-        breadcrumb={post?.title}
-        image={cover || undefined}
-      />
-      <section className="bg-cream py-20 lg:py-28">
-        <div className="mx-auto max-w-3xl px-4 lg:px-8">
+      <PageHeader title={post?.title ?? ""} breadcrumb={post?.title} image={cover || undefined} />
+      <section className="bg-night py-16 lg:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:px-8">
           {isLoading || !post ? (
-            <div className="space-y-4">
+            <div className="space-y-4 lg:col-span-8 lg:col-start-3">
               <Skeleton className="h-5 w-1/3" />
               <Skeleton className="h-6 w-full" />
               <Skeleton className="h-5 w-full" />
               <Skeleton className="h-5 w-3/4" />
             </div>
           ) : (
-            <article>
-              <div className="mb-8 flex flex-wrap items-center gap-4 text-sm text-slate-500">
-                {post.category && <span className="eyebrow">{post.category}</span>}
-                <span className="inline-flex items-center gap-2">
-                  <CalendarDays className="h-4 w-4" aria-hidden />
-                  {formatBlogDate(post.published_at)}
-                </span>
-              </div>
+            <>
+              {/* Meta rail, pinned beside the article on desktop. */}
+              <aside className="lg:col-span-3">
+                <div className="space-y-6 border-t border-bone/10 pt-6 lg:sticky lg:top-32">
+                  <div>
+                    <div className="label">{section.label}</div>
+                    {post.category && (
+                      <div className="mt-3 text-[15px] text-bone">{post.category}</div>
+                    )}
+                    <time dateTime={post.published_at} className="mt-1 block text-[14px] text-mist">
+                      {formatBlogDate(post.published_at)}
+                    </time>
+                  </div>
+                  <Button to={section.href} variant="ghost" size="sm">
+                    <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:-translate-x-0.5" aria-hidden />
+                    {section.label}
+                  </Button>
+                </div>
+              </aside>
 
-              {post.excerpt && (
-                <p className="mb-10 text-xl leading-relaxed text-ink-900">{post.excerpt}</p>
-              )}
-
-              <RichText content={post.content} />
-
-              <div className="mt-14 border-t border-ink-900/10 pt-8">
-                <Button to={section.href} variant="ghost" className="border border-ink-900/15">
-                  <ArrowLeft className="h-4 w-4" aria-hidden />
-                  {section.label}
-                </Button>
-              </div>
-            </article>
+              <AnimatedSection className="lg:col-span-8 lg:col-start-5">
+                <article>
+                  {post.excerpt && (
+                    <p className="mb-12 text-balance text-[clamp(20px,2.2vw,26px)] font-medium leading-[1.45] tracking-[-0.02em] text-bone">
+                      {post.excerpt}
+                    </p>
+                  )}
+                  <RichText content={post.content} />
+                </article>
+              </AnimatedSection>
+            </>
           )}
         </div>
       </section>

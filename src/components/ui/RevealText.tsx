@@ -58,7 +58,7 @@ export function RevealText({
         >
           <motion.span
             className={`inline-block ${
-              highlighted.has(word.toLowerCase().replace(/[.,:;!?]/g, "")) ? "text-accent-400" : ""
+              highlighted.has(word.toLowerCase().replace(/[.,:;!?]/g, "")) ? "text-sage" : ""
             }`}
             variants={{
               hidden: { y: "110%", opacity: 0 },

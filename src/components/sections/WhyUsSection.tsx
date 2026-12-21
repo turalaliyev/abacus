@@ -1,53 +1,100 @@
-import { ArrowRight, CheckCircle2 } from "lucide-react"
+import { ArrowRight } from "lucide-react"
+import { motion } from "motion/react"
 import { useTranslation } from "react-i18next"
-import { SectionTitle } from "../ui/SectionTitle"
-import { AnimatedSection, StaggerContainer, StaggerItem } from "../ui/AnimatedSection"
+import { RevealText } from "../ui/RevealText"
 import { Button } from "../ui/Button"
 import { WhyUsGridSkeleton } from "../ui/Skeleton"
 import { useLocalizedWhyUsItems } from "../../hooks/useLocalizedData"
+import { EASE, appear, inView } from "../../lib/motion"
+import type { WhyUsItem } from "../../types/database"
+
+/** Numbered reason list. Shared by the homepage section and /niye-biz. */
+export function WhyUsList({ items }: { items: WhyUsItem[] }) {
+  return (
+    <motion.ol
+      initial="hidden"
+      whileInView="visible"
+      viewport={inView}
+      variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1 } } }}
+      className="border-t border-bone/10"
+    >
+      {items.map((item, i) => (
+        <motion.li
+          key={item.id}
+          variants={appear}
+          className="group relative grid grid-cols-[3rem_1fr] gap-x-4 border-b border-bone/10 py-8 sm:grid-cols-[4.5rem_1fr] lg:py-10"
+        >
+          {/* Sage rule sweeps across on hover. */}
+          <span className="absolute -bottom-px left-0 h-px w-0 bg-sage transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-full" />
+          <span className="tabular pt-1.5 text-[13px] font-medium text-mist transition-colors duration-500 group-hover:text-sage">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <div>
+            <h3 className="text-[clamp(22px,2.4vw,30px)] font-medium leading-[1.15] tracking-[-0.03em] text-bone">
+              {item.title}
+            </h3>
+            <p className="mt-3 max-w-xl text-[15px] leading-[1.65] text-mist">{item.description}</p>
+          </div>
+        </motion.li>
+      ))}
+    </motion.ol>
+  )
+}
 
 /**
- * The five reasons from the live site, surfaced on the homepage instead of
- * only on /niye-biz where most visitors never reach them.
+ * Split layout: the heading holds still on the left while the numbered
+ * reasons scroll past on the right.
  */
 export function WhyUsSection() {
   const { t } = useTranslation()
   const { data: items, isLoading } = useLocalizedWhyUsItems()
 
   return (
-    <section className="bg-slate-50 py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 lg:px-8">
-        <SectionTitle
-          eyebrow={t("sections.whyUsEyebrow")}
-          title={t("sections.whyUsTitle")}
-          subtitle={t("sections.whyUsSubtitle")}
-        />
+    <section className="relative bg-forest py-24 lg:py-36">
+      <div className="mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-12 lg:gap-10 lg:px-8">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-32">
+            <motion.span
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={inView}
+              transition={{ duration: 0.6, ease: EASE }}
+              className="chip"
+            >
+              {t("sections.whyUsEyebrow")}
+            </motion.span>
+            <RevealText
+              as="h2"
+              text={t("sections.whyUsTitle")}
+              className="mt-6 text-balance text-[clamp(34px,4.6vw,56px)] font-medium leading-[1.04] tracking-[-0.04em] text-bone"
+            />
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={inView}
+              transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
+              className="mt-6 max-w-md text-[17px] leading-[1.6] text-mist"
+            >
+              {t("sections.whyUsSubtitle")}
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={inView}
+              transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
+              className="mt-10"
+            >
+              <Button to="/niye-biz" variant="glass">
+                {t("common.learnMore")}
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+              </Button>
+            </motion.div>
+          </div>
+        </div>
 
-        {isLoading || !items ? (
-          <WhyUsGridSkeleton />
-        ) : (
-          <StaggerContainer className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => (
-              <StaggerItem key={item.id}>
-                <div className="flex h-full gap-4 rounded-2xl border border-slate-200 bg-cream p-7 shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:border-accent-300 hover:shadow-[var(--shadow-card-hover)]">
-                  <CheckCircle2 className="h-6 w-6 shrink-0 text-accent-500" aria-hidden />
-                  <div>
-                    <h3 className="text-lg font-semibold text-ink-900">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        )}
-
-        <AnimatedSection className="mt-10 flex justify-center">
-          <Button to="/niye-biz" variant="ghost" className="border border-ink-900/15">
-            {t("common.learnMore")} <ArrowRight className="h-4 w-4" />
-          </Button>
-        </AnimatedSection>
+        <div className="lg:col-span-7">
+          {isLoading || !items ? <WhyUsGridSkeleton /> : <WhyUsList items={items} />}
+        </div>
       </div>
     </section>
   )

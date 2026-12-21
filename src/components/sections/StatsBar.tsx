@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { motion, useInView, useScroll, useTransform } from "motion/react"
+import { motion, useInView } from "motion/react"
 import { StatsSkeleton } from "../ui/Skeleton"
 import { useLocalizedStats } from "../../hooks/useLocalizedData"
 import { EASE, prefersReducedMotion } from "../../lib/motion"
@@ -31,55 +31,43 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
   }, [inView, value])
 
   return (
-    <span ref={ref}>
+    <span ref={ref} className="tabular">
       {display}
-      {suffix}
+      <span className="text-sage">{suffix}</span>
     </span>
   )
 }
 
+/** Big-figure row: each stat sits under a hairline that draws itself in. */
 export function StatsBar() {
   const { data: stats, isLoading } = useLocalizedStats()
-  const sectionRef = useRef<HTMLElement>(null)
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  })
-  // Slow counter-drift on the glow gives the band depth as it passes.
-  const glowY = useTransform(scrollYProgress, [0, 1], ["-25%", "25%"])
 
   if (isLoading || !stats) return <StatsSkeleton />
 
   return (
-    <section
-      ref={sectionRef}
-      className="grain relative overflow-hidden bg-ink-900"
-    >
-      <motion.div
-        style={{ y: glowY }}
-        className="absolute inset-x-0 -inset-y-1/4 bg-[radial-gradient(ellipse_at_50%_50%,rgba(255, 90, 31,0.14),transparent_60%)]"
-        aria-hidden
-      />
-
-      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-y-10 px-4 py-16 lg:grid-cols-4 lg:px-8">
+    <section className="relative bg-night py-20 lg:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-14 px-5 lg:grid-cols-4 lg:px-8">
         {stats.map((stat, i) => (
           <motion.div
             key={stat.id}
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
+            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
             viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: 0.7, delay: i * 0.09, ease: EASE }}
-            className={`px-4 text-center ${
-              i > 0 ? "lg:border-l lg:border-white/10" : ""
-            } ${i % 2 === 1 ? "border-l border-white/10 lg:border-l" : ""}`}
+            transition={{ duration: 0.9, delay: i * 0.08, ease: EASE }}
+            className="relative pt-8"
           >
-            <div className="text-foil font-serif text-5xl font-bold tabular-nums md:text-6xl">
+            <motion.span
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.2, delay: 0.15 + i * 0.08, ease: EASE }}
+              className="absolute inset-x-0 top-0 h-px origin-left bg-bone/12"
+            />
+            <span className="absolute left-0 top-[-3px] h-[7px] w-[7px] rounded-full bg-sage shadow-[var(--shadow-glow)]" />
+            <div className="text-[clamp(48px,6vw,84px)] font-medium leading-none tracking-[-0.05em] text-bone">
               <Counter value={stat.value} suffix={stat.suffix} />
             </div>
-            <div className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-              {stat.label}
-            </div>
+            <div className="mt-4 max-w-[14rem] text-[14px] leading-snug text-mist">{stat.label}</div>
           </motion.div>
         ))}
       </div>

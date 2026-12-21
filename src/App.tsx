@@ -61,7 +61,7 @@ function App() {
           element={
             <Suspense
               fallback={
-                <div className="grid min-h-screen place-items-center bg-slate-100 text-sm text-slate-500">
+                <div className="grid min-h-screen place-items-center bg-[#f4f6f1] text-sm text-[#6b7568]">
                   Yüklənir…
                 </div>
               }

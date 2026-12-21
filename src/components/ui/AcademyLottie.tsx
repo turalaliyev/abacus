@@ -5,7 +5,7 @@ const ACADEMY_LOTTIE =
 
 export function AcademyLottie() {
   return (
-    <div className="w-full overflow-hidden rounded-2xl bg-slate-50 p-4 sm:p-6" aria-hidden>
+    <div className="glass w-full overflow-hidden rounded-[28px] p-4 sm:p-6" aria-hidden>
       <DotLottieReact src={ACADEMY_LOTTIE} loop autoplay className="h-64 w-full sm:h-72 lg:h-80" />
     </div>
   )

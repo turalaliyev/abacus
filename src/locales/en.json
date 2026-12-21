@@ -225,5 +225,21 @@
       "kadr": "HR administration",
       "miqrasiya": "Migration services"
     }
+  },
+  "ui": {
+    "menu": "Menu",
+    "close": "Close",
+    "viewAll": "View all",
+    "scroll": "Scroll down",
+    "explore": "Explore",
+    "getInTouch": "Get in touch",
+    "followUs": "Follow us",
+    "navigate": "Navigate",
+    "backToTop": "Back to top",
+    "sectionsCount": "sections",
+    "ourTeam": "Team",
+    "insights": "Insights",
+    "contactDetails": "Contact details",
+    "map": "Map"
   }
 }

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  Table,
   Tag,
+  Tooltip,
   Button,
   Drawer,
   Select,
@@ -11,11 +11,11 @@ import {
   Descriptions,
   message,
   Typography,
-  Empty,
 } from 'antd'
-import { EyeOutlined, InboxOutlined } from '@ant-design/icons'
+import { EyeOutlined } from '@ant-design/icons'
 import { supabase } from '../lib/supabase'
 import { PageHeader } from '../components/MediaUrlInput'
+import { DataTable } from '../components/DataTable'
 
 const { Text } = Typography
 
@@ -35,9 +35,9 @@ type Submission = {
 }
 
 const STATUS_COLORS: Record<Submission['status'], string> = {
-  new: 'blue',
-  contacted: 'orange',
-  closed: 'green',
+  new: 'green',
+  contacted: 'gold',
+  closed: 'default',
 }
 
 const STATUS_LABELS: Record<Submission['status'], string> = {
@@ -104,10 +104,13 @@ export function InquiriesPage() {
         .eq('id', id)
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_, vars) => {
       message.success('Status yeniləndi')
       qc.invalidateQueries({ queryKey: ['inquiry_submissions'] })
-      setSelected((prev) => prev ? { ...prev, status: selected?.status as Submission['status'] } : null)
+      // Keep the open drawer in step with the status just saved.
+      setSelected((prev) =>
+        prev && prev.id === vars.id ? { ...prev, status: vars.status as Submission['status'] } : prev,
+      )
     },
     onError: (e: Error) => message.error(e.message),
   })
@@ -120,43 +123,40 @@ export function InquiriesPage() {
         title={
           <Space>
             Müraciətlər
-            {newCount > 0 && <Badge count={newCount} color="blue" />}
+            {newCount > 0 && <Badge count={newCount} color="#3f5e3a" />}
           </Space>
         }
         subtitle="Saytdan daxil olan müştəri müraciətləri"
       />
 
-      <Table
+      <DataTable<Submission>
         loading={isLoading}
-        dataSource={submissions}
-        rowKey="id"
-        locale={{
-          emptyText: (
-            <Empty
-              image={<InboxOutlined style={{ fontSize: 48 }} />}
-              description="Hələ müraciət yoxdur"
-            />
-          ),
+        data={submissions}
+        searchKeys={['full_name', 'company_name', 'email', 'phone']}
+        rowActions={(row) => (
+          <Tooltip title="Bax">
+            <Button icon={<EyeOutlined />} size="small" type="text" onClick={() => setSelected(row)} />
+          </Tooltip>
+        )}
+        tableProps={{
+          rowClassName: (row) => (row.status === 'new' ? 'admin-row-new' : ''),
+          onRow: (row) => ({
+            onDoubleClick: () => setSelected(row),
+          }),
         }}
-        rowClassName={(row) => row.status === 'new' ? 'font-semibold' : ''}
         columns={[
-          {
-            title: 'Tarix',
-            dataIndex: 'created_at',
-            width: 140,
-            render: (v: string) => (
-              <Text className="text-xs text-slate-500">{formatDate(v)}</Text>
-            ),
-          },
           {
             title: 'Ad / Şirkət',
             key: 'name',
             render: (_, row) => (
-              <div>
-                <div className="font-medium text-ink-900">{row.full_name}</div>
-                {row.company_name && (
-                  <div className="text-xs text-slate-500">{row.company_name}</div>
-                )}
+              <div className="flex min-w-[200px] items-center gap-3">
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full ${row.status === 'new' ? 'bg-[#3f5e3a] shadow-[0_0_0_3px_rgba(63,94,58,0.18)]' : 'bg-transparent'}`}
+                />
+                <div>
+                  <div className="font-medium text-[#151c16]">{row.full_name}</div>
+                  {row.company_name && <div className="text-xs text-[#6b7568]">{row.company_name}</div>}
+                </div>
               </div>
             ),
           },
@@ -164,9 +164,9 @@ export function InquiriesPage() {
             title: 'Əlaqə',
             key: 'contact',
             render: (_, row) => (
-              <div className="text-xs space-y-0.5">
-                <div><a href={`tel:${row.phone}`} className="text-blue-600">{row.phone}</a></div>
-                <div><a href={`mailto:${row.email}`} className="text-blue-600">{row.email}</a></div>
+              <div className="space-y-0.5 text-xs">
+                <div><a href={`tel:${row.phone}`} className="!text-[#3f5e3a] hover:underline">{row.phone}</a></div>
+                <div><a href={`mailto:${row.email}`} className="!text-[#6b7568] hover:underline">{row.email}</a></div>
               </div>
             ),
           },
@@ -174,39 +174,38 @@ export function InquiriesPage() {
             title: 'Xidmətlər',
             dataIndex: 'services',
             render: (services: string[]) => (
-              <div className="flex flex-wrap gap-1">
+              <div className="flex max-w-[280px] flex-wrap gap-1">
                 {services.map((s) => (
-                  <Tag key={s} className="text-xs">{SERVICE_LABELS[s] ?? s}</Tag>
+                  <Tag key={s} bordered={false} className="!m-0 text-xs">{SERVICE_LABELS[s] ?? s}</Tag>
                 ))}
               </div>
             ),
           },
           {
+            title: 'Tarix',
+            dataIndex: 'created_at',
+            width: 150,
+            sorter: (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+            defaultSortOrder: 'descend',
+            render: (v: string) => <Text className="text-xs tabular-nums text-[#6b7568]">{formatDate(v)}</Text>,
+          },
+          {
             title: 'Status',
             dataIndex: 'status',
-            width: 160,
+            width: 170,
+            filters: Object.entries(STATUS_LABELS).map(([value, text]) => ({ value, text })),
+            onFilter: (value, row) => row.status === value,
             render: (status: Submission['status'], row) => (
               <Select
                 size="small"
                 value={status}
+                variant="borderless"
                 className="w-full"
                 onChange={(val) => updateStatus.mutate({ id: row.id, status: val })}
                 options={Object.entries(STATUS_LABELS).map(([value, label]) => ({
                   value,
-                  label: <Tag color={STATUS_COLORS[value as Submission['status']]}>{label}</Tag>,
+                  label: <Tag bordered={false} color={STATUS_COLORS[value as Submission['status']]}>{label}</Tag>,
                 }))}
-              />
-            ),
-          },
-          {
-            title: '',
-            width: 50,
-            render: (_, row) => (
-              <Button
-                icon={<EyeOutlined />}
-                size="small"
-                type="text"
-                onClick={() => setSelected(row)}
               />
             ),
           },

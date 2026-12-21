@@ -67,12 +67,12 @@ export function AcademyQuiz({ questions }: AcademyQuizProps) {
 
   if (!questions.length) {
     return (
-      <p className="text-center text-slate-500">{t('academy.quiz.unavailable')}</p>
+      <p className="text-center text-mist">{t('academy.quiz.unavailable')}</p>
     )
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+    <div className="card p-6 sm:p-10">
       <AnimatePresence mode="wait">
         {phase === 'intro' && (
           <motion.div
@@ -82,9 +82,10 @@ export function AcademyQuiz({ questions }: AcademyQuizProps) {
             exit={{ opacity: 0, y: -8 }}
             className="text-center"
           >
-            <h3 className="text-2xl font-bold text-ink-900">{t('academy.quiz.title')}</h3>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-600">{t('academy.quiz.description')}</p>
-            <p className="mt-2 text-sm text-slate-500">
+            <span className="chip">{t('ui.explore')}</span>
+            <h3 className="mt-6 text-[clamp(28px,3.4vw,40px)] font-medium tracking-[-0.04em] text-bone">{t('academy.quiz.title')}</h3>
+            <p className="mx-auto mt-4 max-w-xl text-[16px] leading-[1.6] text-mist">{t('academy.quiz.description')}</p>
+            <p className="label mt-4">
               {t('academy.quiz.questionCount', { count: Math.min(20, questions.length) })}
             </p>
             <Button className="mt-8" onClick={startQuiz}>
@@ -101,24 +102,24 @@ export function AcademyQuiz({ questions }: AcademyQuizProps) {
             exit={{ opacity: 0, x: -16 }}
           >
             <div className="mb-6">
-              <div className="mb-2 flex items-center justify-between text-sm text-slate-500">
+              <div className="mb-3 flex items-center justify-between text-[13px] text-mist">
                 <span>
                   {t('academy.quiz.question')} {index + 1} {t('academy.quiz.of')}{' '}
                   {sessionQuestions.length}
                 </span>
-                <span className="rounded-full bg-cream px-3 py-1 text-xs font-medium text-ink-900">
+                <span className="rounded-full border border-sage/25 bg-sage/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-sage">
                   {t(`academy.quiz.topics.${current.topic}`)}
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-cream">
+              <div className="h-1 overflow-hidden rounded-full bg-bone/10">
                 <div
-                  className="h-full rounded-full bg-accent-500 transition-all duration-300"
+                  className="h-full rounded-full bg-sage shadow-[var(--shadow-glow)] transition-all duration-500"
                   style={{ width: `${progress}%` }}
                 />
               </div>
             </div>
 
-            <h4 className="text-lg font-semibold text-ink-900 sm:text-xl">{current.question}</h4>
+            <h4 className="mt-8 text-[clamp(20px,2.2vw,26px)] font-medium leading-snug tracking-[-0.025em] text-bone">{current.question}</h4>
 
             <ul className="mt-6 space-y-3">
               {current.options.map((option: string, optionIndex: number) => {
@@ -128,14 +129,14 @@ export function AcademyQuiz({ questions }: AcademyQuizProps) {
                     <button
                       type="button"
                       onClick={() => selectAnswer(optionIndex)}
-                      className={`w-full rounded-xl border px-4 py-3 text-left text-sm transition-all sm:text-base ${
+                      className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left text-[15px] transition-all duration-300 ${
                         selected
-                          ? 'border-accent-400 bg-cream text-ink-900 shadow-sm'
-                          : 'border-slate-200 bg-cream/70 text-slate-700 hover:border-accent-300 hover:bg-cream'
+                          ? 'border-sage/50 bg-fern/40 text-bone'
+                          : 'border-bone/10 bg-night/40 text-bone/80 hover:border-bone/25 hover:text-bone'
                       }`}
                     >
-                      <span className="mr-2 font-semibold text-accent-600">
-                        {String.fromCharCode(65 + optionIndex)}.
+                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${selected ? 'bg-sage text-night' : 'border border-bone/15 text-mist'}`}>
+                        {String.fromCharCode(65 + optionIndex)}
                       </span>
                       {option}
                     </button>
@@ -147,7 +148,6 @@ export function AcademyQuiz({ questions }: AcademyQuizProps) {
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
               <Button
                 variant="ghost"
-                className="border border-ink-900/15"
                 onClick={goPrev}
                 disabled={index === 0}
               >
@@ -176,50 +176,50 @@ export function AcademyQuiz({ questions }: AcademyQuizProps) {
             exit={{ opacity: 0 }}
             className="text-center"
           >
-            <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-ink-900 text-accent-400">
+            <div className="mx-auto grid h-20 w-20 place-items-center rounded-full border border-sage/30 bg-fern/40 text-sage shadow-[var(--shadow-glow)]">
               <CheckCircle2 className="h-10 w-10" />
             </div>
-            <h3 className="mt-6 text-2xl font-bold text-ink-900">{t('academy.quiz.results.title')}</h3>
-            <p className="mt-2 text-4xl font-bold text-accent-600">
+            <h3 className="mt-6 text-[28px] font-medium tracking-[-0.035em] text-bone">{t('academy.quiz.results.title')}</h3>
+            <p className="tabular mt-3 text-[64px] font-medium leading-none tracking-[-0.05em] text-sage">
               {result.correct}/{result.total}
             </p>
-            <p className="mt-1 text-lg text-slate-600">
+            <p className="mt-3 text-[16px] text-mist">
               {t('academy.quiz.results.score')}: {result.percent}%
             </p>
-            <p className="mt-4 text-xl font-semibold text-ink-900">
+            <p className="mt-4 text-[20px] font-medium text-bone">
               {t(`academy.quiz.results.grade.${grade}`)}
             </p>
 
-            <div className="mx-auto mt-8 max-w-lg rounded-xl border border-slate-200 bg-cream p-6 text-left">
-              <h4 className="font-semibold text-ink-900">{t('academy.quiz.results.contactTitle')}</h4>
-              <p className="mt-2 text-sm text-slate-600">{t('academy.quiz.results.contactText')}</p>
-              <ul className="mt-4 space-y-2 text-sm text-slate-700">
+            <div className="mx-auto mt-10 max-w-lg rounded-[22px] border border-bone/10 bg-night/50 p-6 text-left">
+              <h4 className="text-[17px] font-medium text-bone">{t('academy.quiz.results.contactTitle')}</h4>
+              <p className="mt-2 text-[14px] leading-relaxed text-mist">{t('academy.quiz.results.contactText')}</p>
+              <ul className="mt-5 space-y-2.5 text-[14px] text-bone/85">
                 {settings?.phone && (
                   <li className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 shrink-0 text-accent-500" />
-                    <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="hover:text-accent-600">
+                    <Phone className="h-4 w-4 shrink-0 text-sage" />
+                    <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="hover:text-sage">
                       {settings.phone}
                     </a>
                   </li>
                 )}
                 {settings?.email && (
                   <li className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 shrink-0 text-accent-500" />
-                    <a href={`mailto:${settings.email}`} className="hover:text-accent-600">
+                    <Mail className="h-4 w-4 shrink-0 text-sage" />
+                    <a href={`mailto:${settings.email}`} className="hover:text-sage">
                       {settings.email}
                     </a>
                   </li>
                 )}
                 {settings?.address && (
                   <li className="flex items-start gap-2">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sage" />
                     <span>{settings.address}</span>
                   </li>
                 )}
               </ul>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button to="/elaqe">{t('common.contactUs')}</Button>
-                <Button variant="ghost" className="border border-ink-900/15" onClick={retake}>
+                <Button variant="ghost" onClick={retake}>
                   <RotateCcw className="h-4 w-4" /> {t('academy.quiz.results.retake')}
                 </Button>
               </div>

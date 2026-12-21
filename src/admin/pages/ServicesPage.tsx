@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Table, Button, Modal, Form, Input, InputNumber, Switch, Select, Space } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Button, Modal, Form, Input, InputNumber, Switch, Select, Tag, Tooltip } from 'antd'
+import { EyeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useCrud } from '../hooks/useCrud'
+import { CodeChip, DataTable, MediaCell, OrderBadge } from '../components/DataTable'
 import { PageHeader, MediaUrlInput } from '../components/MediaUrlInput'
 import { I18nInput, I18nRichText } from '../components/I18nFields'
 import { prepareI18nSave, rowToFormI18n } from '../lib/i18nForm'
 import type { Service } from '../types/database'
+import { serviceHref } from '../../lib/serviceSlug'
 
 const ICONS = ['shield-check', 'receipt', 'calculator', 'lightbulb', 'globe', 'users', 'scale', 'building', 'file']
 
@@ -44,26 +46,27 @@ export function ServicesPage() {
         title={t('nav.services')}
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>{t('common.add')}</Button>}
       />
-      <Table
+      <DataTable<Service>
         loading={query.isLoading}
-        dataSource={query.data}
-        rowKey="id"
+        data={query.data}
+        searchKeys={['title', 'slug']}
+        statusKey="is_published"
+        onToggleStatus={(row, v) => update.mutate({ id: row.id, is_published: v })}
+        onEdit={openModal}
+        onDelete={(row) => remove.mutate(row.id)}
+        rowActions={(row) => (
+          <Tooltip title={t('table.preview')}>
+            <Button size="small" icon={<EyeOutlined />} href={serviceHref(row.slug)} target="_blank" />
+          </Tooltip>
+        )}
         columns={[
-          { title: t('common.slug'), dataIndex: 'slug', width: 120 },
-          { title: t('common.title'), dataIndex: 'title' },
-          { title: 'İkon', dataIndex: 'icon', width: 100 },
-          { title: t('common.order'), dataIndex: 'sort_order', width: 70 },
-          { title: t('common.active'), dataIndex: 'is_published', width: 80, render: (v) => (v ? t('common.yes') : t('common.no')) },
           {
-            title: '',
-            width: 100,
-            render: (_, row) => (
-              <Space>
-                <Button icon={<EditOutlined />} size="small" onClick={() => openModal(row)} />
-                <Button icon={<DeleteOutlined />} size="small" danger onClick={() => remove.mutate(row.id)} />
-              </Space>
-            ),
+            title: t('common.title'),
+            dataIndex: 'title',
+            render: (_, row) => <MediaCell src={row.image_url} title={row.title} subtitle={<CodeChip>/{row.slug}</CodeChip>} />,
           },
+          { title: 'İkon', dataIndex: 'icon', width: 140, render: (v) => <Tag bordered={false}>{v}</Tag> },
+          { title: t('common.order'), dataIndex: 'sort_order', width: 80, align: 'center', render: (v) => <OrderBadge value={v} /> },
         ]}
       />
       <Modal title={editing ? t('common.edit') : t('common.add')} open={open} onCancel={() => setOpen(false)} onOk={onSave} width={760} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>

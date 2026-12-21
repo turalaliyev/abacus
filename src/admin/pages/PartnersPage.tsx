@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Table, Button, Modal, Form, InputNumber, Switch, Space, Image } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Button, Modal, Form, InputNumber, Switch } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useCrud } from '../hooks/useCrud'
+import { DataTable, MediaCell, OrderBadge } from '../components/DataTable'
 import { PageHeader, MediaUrlInput } from '../components/MediaUrlInput'
 import { I18nInput } from '../components/I18nFields'
 import { prepareI18nSave, rowToFormI18n } from '../lib/i18nForm'
@@ -36,30 +37,21 @@ export function PartnersPage() {
   return (
     <div>
       <PageHeader title={t('nav.partners')} extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>{t('common.add')}</Button>} />
-      <Table
+      <DataTable<Partner>
         loading={query.isLoading}
-        dataSource={query.data}
-        rowKey="id"
+        data={query.data}
+        searchKeys={['name']}
+        statusKey="is_published"
+        onToggleStatus={(row, v) => update.mutate({ id: row.id, is_published: v })}
+        onEdit={openModal}
+        onDelete={(row) => remove.mutate(row.id)}
         columns={[
           {
-            title: 'Loqo',
-            dataIndex: 'logo_url',
-            width: 80,
-            render: (url) => url ? <Image src={url} width={48} height={32} className="object-contain" /> : '—',
+            title: 'Ad',
+            dataIndex: 'name',
+            render: (_, row) => <MediaCell src={row.logo_url} title={row.name} fit="contain" />,
           },
-          { title: 'Ad', dataIndex: 'name' },
-          { title: t('common.order'), dataIndex: 'sort_order', width: 70 },
-          { title: t('common.active'), dataIndex: 'is_published', width: 80, render: (v) => (v ? t('common.yes') : t('common.no')) },
-          {
-            title: '',
-            width: 100,
-            render: (_, row) => (
-              <Space>
-                <Button icon={<EditOutlined />} size="small" onClick={() => openModal(row)} />
-                <Button icon={<DeleteOutlined />} size="small" danger onClick={() => remove.mutate(row.id)} />
-              </Space>
-            ),
-          },
+          { title: t('common.order'), dataIndex: 'sort_order', width: 80, align: 'center', render: (v) => <OrderBadge value={v} /> },
         ]}
       />
       <Modal title={editing ? t('common.edit') : t('common.add')} open={open} onCancel={() => setOpen(false)} onOk={onSave} width={520}>

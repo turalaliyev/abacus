@@ -1,8 +1,7 @@
-import { useRef } from "react"
 import { useTranslation } from "react-i18next"
-import { motion, useScroll, useTransform } from "motion/react"
+import { motion } from "motion/react"
+import { ArrowRight } from "lucide-react"
 import { Hero } from "../components/sections/Hero"
-import { TrustBar } from "../components/sections/TrustBar"
 import { StatsBar } from "../components/sections/StatsBar"
 import { ServicesGrid } from "../components/sections/ServicesGrid"
 import { WhyUsSection } from "../components/sections/WhyUsSection"
@@ -12,6 +11,7 @@ import { FaqSection } from "../components/sections/FaqSection"
 import { CtaSection } from "../components/sections/CtaSection"
 import { RevealText } from "../components/ui/RevealText"
 import { Button } from "../components/ui/Button"
+import { ParallaxImage, ParallaxLayer } from "../components/ui/Parallax"
 import { Skeleton, TextBlockSkeleton } from "../components/ui/Skeleton"
 import { useMediaAssets } from "../hooks/useSiteData"
 import { useLocalizedSiteSettings } from "../hooks/useLocalizedData"
@@ -19,137 +19,135 @@ import { getMediaUrl } from "../lib/media"
 import { EASE, inView, revealClip } from "../lib/motion"
 import { siteConfig } from "../data/content"
 
-/**
- * Section order is deliberate: prove credibility (trust, stats), then show
- * what's on offer, then answer "why you" and "what happens next", and only
- * ask for the contact at the end once objections are handled.
- */
-export function Home() {
+/** Company intro: statement and copy on the left, a drifting photo on the right. */
+function AboutIntro() {
   const { t } = useTranslation()
   const { data: settings, isLoading } = useLocalizedSiteSettings()
   const { data: media } = useMediaAssets()
   const aboutImage = getMediaUrl(media, "about_image")
   const yearsActive = new Date().getFullYear() - siteConfig.foundedYear
 
-  const aboutRef = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: aboutRef,
-    offset: ["start end", "end start"],
-  })
-  // Image drifts against the scroll direction — the section gains depth
-  // without anything actually moving on the page.
-  const imageY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"])
-  const badgeY = useTransform(scrollYProgress, [0, 1], ["30%", "-30%"])
+  return (
+    <section className="relative overflow-hidden bg-night py-24 lg:py-36">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-12 lg:gap-10 lg:px-8">
+        {isLoading || !settings ? (
+          <>
+            <div className="lg:col-span-6">
+              <TextBlockSkeleton lines={5} />
+            </div>
+            <Skeleton className="aspect-[4/5] w-full rounded-[28px] lg:col-span-6" />
+          </>
+        ) : (
+          <>
+            <div className="lg:col-span-6">
+              <motion.span
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={inView}
+                transition={{ duration: 0.6, ease: EASE }}
+                className="chip"
+              >
+                {t("sections.aboutLabel")}
+              </motion.span>
 
+              <RevealText
+                as="h2"
+                text={settings.about_title}
+                className="mt-6 text-balance text-[clamp(34px,4.6vw,56px)] font-medium leading-[1.04] tracking-[-0.04em] text-bone"
+              />
+
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={inView}
+                variants={{
+                  hidden: {},
+                  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
+                }}
+                className="mt-8 max-w-xl space-y-5 text-[17px] leading-[1.7] text-mist"
+              >
+                {settings.about_paragraphs.slice(0, 2).map((p, i) => (
+                  <motion.p
+                    key={i}
+                    variants={{
+                      hidden: { opacity: 0, y: 18 },
+                      visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
+                    }}
+                  >
+                    {p}
+                  </motion.p>
+                ))}
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={inView}
+                transition={{ duration: 0.7, delay: 0.45, ease: EASE }}
+                className="mt-10"
+              >
+                <Button to="/haqqimizda" variant="glass">
+                  {t("common.learnMore")}
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+                </Button>
+              </motion.div>
+            </div>
+
+            <div className="relative lg:col-span-5 lg:col-start-8">
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={inView}
+                variants={revealClip}
+                className="overflow-hidden rounded-[28px] border border-bone/8"
+              >
+                {aboutImage ? (
+                  <ParallaxImage
+                    src={aboutImage}
+                    alt={settings.about_title}
+                    strength={18}
+                    className="aspect-[4/5] w-full bg-moss"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-t from-night/60 via-transparent to-transparent" />
+                  </ParallaxImage>
+                ) : (
+                  <div className="grid aspect-[4/5] place-items-center bg-[radial-gradient(circle_at_30%_30%,rgba(63,94,58,0.7),transparent_65%)] bg-forest">
+                    <span className="text-9xl font-medium tracking-[-0.05em] text-sage/80">A</span>
+                  </div>
+                )}
+              </motion.div>
+
+              {/* Floats on its own, faster layer — it slides across the photo's edge. */}
+              <ParallaxLayer speed={-140} className="absolute -bottom-8 -left-4 sm:-left-10">
+                <div className="glass rounded-[22px] px-6 py-5">
+                  <div className="text-[44px] font-medium leading-none tracking-[-0.05em] text-bone">
+                    {yearsActive}
+                    <span className="text-sage">+</span>
+                  </div>
+                  <div className="label mt-2">{t("common.yearsExperience")}</div>
+                </div>
+              </ParallaxLayer>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/**
+ * Section order is deliberate: prove credibility (hero facts, stats), then
+ * show what's on offer, then answer "why you" and "what happens next", and
+ * only ask for the contact at the end once objections are handled.
+ */
+export function Home() {
   return (
     <>
       <Hero />
-      <TrustBar />
       <StatsBar />
       <ServicesGrid />
       <WhyUsSection />
-
-      <section ref={aboutRef} className="overflow-hidden bg-cream py-20 lg:py-28">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 lg:grid-cols-2 lg:gap-16 lg:px-8">
-          {isLoading || !settings ? (
-            <>
-              <TextBlockSkeleton lines={5} />
-              <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
-            </>
-          ) : (
-            <>
-              <div>
-                <motion.span
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={inView}
-                  transition={{ duration: 0.5, ease: EASE }}
-                  className="eyebrow"
-                >
-                  {t("sections.aboutLabel")}
-                </motion.span>
-
-                <RevealText
-                  as="h2"
-                  text={settings.about_title}
-                  className="mt-3 text-[34px] font-medium leading-[1.05] tracking-[-0.03em] text-ink-900 md:text-[44px]"
-                />
-
-                <motion.div
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={inView}
-                  variants={{
-                    hidden: {},
-                    visible: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
-                  }}
-                  className="mt-6 space-y-4 text-slate-600"
-                >
-                  {settings.about_paragraphs.slice(0, 2).map((p, i) => (
-                    <motion.p
-                      key={i}
-                      variants={{
-                        hidden: { opacity: 0, y: 18 },
-                        visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
-                      }}
-                      className="leading-relaxed"
-                    >
-                      {p}
-                    </motion.p>
-                  ))}
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={inView}
-                  transition={{ duration: 0.6, delay: 0.45, ease: EASE }}
-                  className="mt-8"
-                >
-                  <Button to="/haqqimizda" variant="ghost" className="border border-ink-900/15">
-                    {t("common.learnMore")}
-                  </Button>
-                </motion.div>
-              </div>
-
-              <div className="relative">
-                <motion.div
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={inView}
-                  variants={revealClip}
-                  className="aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br from-ink-900 to-ink-700 p-1 shadow-2xl"
-                >
-                  {aboutImage ? (
-                    <motion.img
-                      style={{ y: imageY, scale: 1.16 }}
-                      src={aboutImage}
-                      alt={settings.about_title}
-                      className="h-full w-full rounded-xl object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="grid h-full place-items-center rounded-xl bg-[radial-gradient(circle_at_30%_30%,rgba(255, 90, 31,0.2),transparent_50%)]">
-                      <span className="font-serif text-8xl font-bold text-accent-400/90">A</span>
-                    </div>
-                  )}
-                </motion.div>
-
-                <motion.div
-                  style={{ y: badgeY }}
-                  className="absolute -bottom-6 -left-6 rounded-xl bg-accent-500 px-6 py-4 shadow-xl shadow-accent-500/20"
-                >
-                  <div className="font-serif text-3xl font-bold text-ink-950">{yearsActive}+</div>
-                  <div className="text-sm font-medium text-ink-900">
-                    {t("common.yearsExperience")}
-                  </div>
-                </motion.div>
-              </div>
-            </>
-          )}
-        </div>
-      </section>
-
+      <AboutIntro />
       <ProcessSection />
       <PartnersSection marquee />
       <FaqSection />

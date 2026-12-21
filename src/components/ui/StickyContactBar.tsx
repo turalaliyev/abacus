@@ -4,10 +4,9 @@ import { useLocalizedSiteSettings } from "../../hooks/useLocalizedData"
 import { siteConfig } from "../../data/content"
 
 /**
- * Mobile-only call/WhatsApp bar. Most traffic to a local professional-services
- * site is mobile, and the intent is almost always "talk to someone" — so the
- * two contact actions stay permanently reachable instead of living only in the
- * footer.
+ * Mobile-only call/WhatsApp dock. Most traffic to a local professional-services
+ * site is mobile and the intent is "talk to someone", so both actions stay one
+ * tap away. Floats as a glass pill rather than a full-width bar.
  */
 export function StickyContactBar() {
   const { t } = useTranslation()
@@ -17,22 +16,22 @@ export function StickyContactBar() {
   const whatsapp = settings?.whatsapp_url ?? siteConfig.social.whatsapp
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-900/10 bg-cream/95 backdrop-blur-md lg:hidden">
-      <div className="grid grid-cols-2 divide-x divide-slate-200">
+    <div className="fixed inset-x-3 bottom-3 z-40 lg:hidden">
+      <div className="glass grid grid-cols-2 gap-1 rounded-full p-1.5">
         <a
           href={`tel:${phone.replace(/\s/g, "")}`}
-          className="flex items-center justify-center gap-2 py-3.5 text-sm font-semibold text-ink-900"
+          className="flex items-center justify-center gap-2 rounded-full py-3 text-sm font-medium text-bone transition-colors active:bg-bone/10"
         >
-          <Phone className="h-4 w-4 text-accent-600" />
+          <Phone className="h-4 w-4 text-sage" />
           {t("common.callNow")}
         </a>
         <a
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 py-3.5 text-sm font-semibold text-ink-900"
+          className="flex items-center justify-center gap-2 rounded-full border border-sage/30 bg-fern py-3 text-sm font-medium text-bone"
         >
-          <MessageCircle className="h-4 w-4 text-accent-600" />
+          <MessageCircle className="h-4 w-4" />
           WhatsApp
         </a>
       </div>

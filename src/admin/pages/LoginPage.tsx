@@ -25,12 +25,11 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-ink-950 via-ink-900 to-ink-800 p-4">
-      <Card className="w-full max-w-md shadow-2xl" bordered={false}>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0d110e] p-4">
+      <div aria-hidden className="absolute left-1/2 top-1/2 h-[80vh] w-[80vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(63,94,58,0.55),transparent_62%)] blur-2xl" />
+      <Card className="relative w-full max-w-md !rounded-[24px] shadow-2xl" variant="borderless">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-accent-500 text-2xl font-bold text-ink-950">
-            A
-          </div>
+          <img src="/logo.png" alt="Abacus Audit" className="mx-auto mb-6 h-10 w-auto" />
           <Typography.Title level={3} className="!mb-1">
             Abacus Admin
           </Typography.Title>
@@ -49,7 +48,7 @@ export function LoginPage() {
           >
             <Input.Password prefix={<LockOutlined />} placeholder="Şifrə" />
           </Form.Item>
-          <Button type="primary" htmlType="submit" block loading={loading} className="!bg-accent-500 !text-ink-950 hover:!bg-accent-400">
+          <Button type="primary" htmlType="submit" block loading={loading} className="!h-11 !rounded-full">
             Daxil ol
           </Button>
         </Form>

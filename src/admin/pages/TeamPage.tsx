@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Table, Button, Modal, Form, InputNumber, Switch, Space, Image } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Button, Modal, Form, InputNumber, Switch } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useCrud } from '../hooks/useCrud'
+import { DataTable, MediaCell, OrderBadge } from '../components/DataTable'
 import { PageHeader, MediaUrlInput } from '../components/MediaUrlInput'
 import { I18nInput } from '../components/I18nFields'
 import { prepareI18nSave, rowToFormI18n } from '../lib/i18nForm'
@@ -42,34 +43,21 @@ export function TeamPage() {
         title={t('nav.team')}
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>{t('common.add')}</Button>}
       />
-      <Table
+      <DataTable<TeamMember>
         loading={query.isLoading}
-        dataSource={query.data}
-        rowKey="id"
+        data={query.data}
+        searchKeys={['name', 'role']}
+        statusKey="is_published"
+        onToggleStatus={(row, v) => update.mutate({ id: row.id, is_published: v })}
+        onEdit={openModal}
+        onDelete={(row) => remove.mutate(row.id)}
         columns={[
           {
-            title: 'Şəkil',
-            dataIndex: 'image_url',
-            width: 72,
-            render: (url, row) =>
-              url ? <Image src={url} width={48} height={48} className="rounded-full object-cover" /> : (
-                <div className="grid h-12 w-12 place-items-center rounded-full bg-ink-900 text-accent-400">{row.name[0]}</div>
-              ),
+            title: 'Ad',
+            dataIndex: 'name',
+            render: (_, row) => <MediaCell src={row.image_url} title={row.name} subtitle={row.role} shape="circle" />,
           },
-          { title: 'Ad', dataIndex: 'name' },
-          { title: 'Vəzifə', dataIndex: 'role' },
-          { title: t('common.order'), dataIndex: 'sort_order', width: 70 },
-          { title: t('common.active'), dataIndex: 'is_published', width: 80, render: (v) => (v ? t('common.yes') : t('common.no')) },
-          {
-            title: '',
-            width: 100,
-            render: (_, row) => (
-              <Space>
-                <Button icon={<EditOutlined />} size="small" onClick={() => openModal(row)} />
-                <Button icon={<DeleteOutlined />} size="small" danger onClick={() => remove.mutate(row.id)} />
-              </Space>
-            ),
-          },
+          { title: t('common.order'), dataIndex: 'sort_order', width: 80, align: 'center', render: (v) => <OrderBadge value={v} /> },
         ]}
       />
       <Modal title={editing ? t('common.edit') : t('common.add')} open={open} onCancel={() => setOpen(false)} onOk={onSave} width={520}>

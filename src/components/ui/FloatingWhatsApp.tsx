@@ -43,7 +43,7 @@ export function FloatingWhatsApp() {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.4, ease: EASE, delay: 0.3 }}
       whileTap={{ scale: 0.95 }}
-      className="fixed bottom-6 right-6 z-40 hidden h-14 items-center rounded-full bg-[#25D366] pl-4 pr-4 shadow-lg shadow-[#25D366]/30 lg:flex"
+      className="fixed bottom-6 right-6 z-40 hidden h-14 items-center rounded-full border border-sage/30 bg-fern pl-4 pr-4 shadow-[var(--shadow-pill)] backdrop-blur-md transition-colors hover:bg-fern-light lg:flex"
     >
       <AnimatePresence initial={false}>
         {open && (
@@ -53,13 +53,13 @@ export function FloatingWhatsApp() {
             animate={{ width: "auto", marginRight: 12, opacity: 1 }}
             exit={{ width: 0, marginRight: 0, opacity: 0 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className="overflow-hidden whitespace-nowrap text-sm font-semibold text-white"
+            className="overflow-hidden whitespace-nowrap text-sm font-medium text-bone"
           >
             WhatsApp
           </motion.span>
         )}
       </AnimatePresence>
-      <MessageCircle className="h-6 w-6 shrink-0 text-white" />
+      <MessageCircle className="h-5 w-5 shrink-0 text-sage" />
     </motion.a>
   )
 }

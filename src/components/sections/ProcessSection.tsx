@@ -2,29 +2,24 @@ import { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { useTranslation } from "react-i18next"
 import { SectionTitle } from "../ui/SectionTitle"
-import { EASE, inView } from "../../lib/motion"
+import { appear, inView } from "../../lib/motion"
 import { processSteps } from "../../data/content"
 
 /**
- * Removes the "what actually happens if I call?" friction that stops people
- * contacting professional-services firms.
- *
- * The connector line draws itself as the section scrolls, so the four steps
- * read as one sequence rather than four separate cards.
+ * Four steps from first call to final report. The rail above the cards fills
+ * with the scroll, and each node lights up as the fill reaches it, so the
+ * steps read as one sequence.
  */
 export function ProcessSection() {
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 75%", "end 60%"],
-  })
-  const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1])
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 80%", "end 55%"] })
+  const fill = useTransform(scrollYProgress, [0, 1], [0, 1])
 
   return (
-    <section className="relative bg-slate-50 py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 lg:px-8">
+    <section className="relative overflow-hidden bg-night py-24 lg:py-36">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <SectionTitle
           eyebrow={t("sections.processEyebrow")}
           title={t("sections.processTitle")}
@@ -32,14 +27,10 @@ export function ProcessSection() {
         />
 
         <div ref={ref} className="relative">
-          {/* Rail sits behind the cards, aligned with the step numbers. */}
-          <div
-            className="absolute left-0 right-0 top-[3.25rem] hidden h-px bg-slate-200 lg:block"
-            aria-hidden
-          />
+          <div className="absolute left-0 right-0 top-[7px] hidden h-px bg-bone/10 lg:block" aria-hidden />
           <motion.div
-            style={{ scaleX: lineScale }}
-            className="absolute left-0 right-0 top-[3.25rem] hidden h-px origin-left bg-gradient-to-r from-accent-600 via-accent-400 to-accent-300 lg:block"
+            style={{ scaleX: fill }}
+            className="absolute left-0 right-0 top-[7px] hidden h-px origin-left bg-sage shadow-[var(--shadow-glow)] lg:block"
             aria-hidden
           />
 
@@ -47,24 +38,25 @@ export function ProcessSection() {
             initial="hidden"
             whileInView="visible"
             viewport={inView}
-            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.14 } } }}
-            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12 } } }}
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
           >
             {processSteps.map((step, i) => (
-              <motion.li
-                key={step.title}
-                variants={{
-                  hidden: { opacity: 0, y: 40 },
-                  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
-                }}
-                className="group relative"
-              >
-                <div className="relative flex h-full flex-col rounded-2xl border border-slate-200 bg-cream p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-accent-300 hover:shadow-[var(--shadow-card-hover)]">
-                  <span className="mb-5 grid h-14 w-14 place-items-center rounded-full border border-accent-300/60 bg-cream font-serif text-xl font-bold text-accent-600 shadow-sm transition-colors duration-500 group-hover:bg-accent-500 group-hover:text-ink-950">
+              <motion.li key={step.title} variants={appear} className="group relative lg:pt-12">
+                <span
+                  className="absolute left-0 top-0 hidden h-[15px] w-[15px] rounded-full border border-sage/50 bg-night lg:block"
+                  aria-hidden
+                >
+                  <span className="absolute inset-[3px] rounded-full bg-sage shadow-[var(--shadow-glow)]" />
+                </span>
+                <div className="card card-hover flex h-full flex-col p-7">
+                  <span className="text-[clamp(44px,4vw,60px)] font-medium leading-none tracking-[-0.05em] text-bone/15 transition-colors duration-500 group-hover:text-sage/60">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="text-lg font-semibold text-ink-900">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.description}</p>
+                  <h3 className="mt-10 text-[20px] font-medium leading-snug tracking-[-0.025em] text-bone">
+                    {step.title}
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-[1.6] text-mist">{step.description}</p>
                 </div>
               </motion.li>
             ))}

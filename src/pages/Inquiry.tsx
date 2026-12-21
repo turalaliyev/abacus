@@ -6,8 +6,7 @@ import { PageHeader } from "../components/ui/PageHeader"
 import { Button } from "../components/ui/Button"
 import { getSupabase, isSupabaseConfigured } from "../lib/supabase"
 
-const INPUT_CLS =
-  "w-full rounded-xl border border-slate-200 bg-cream px-4 py-3 text-sm text-slate-800 outline-none transition-all focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 placeholder:text-slate-400"
+const INPUT_CLS = "field"
 
 type Step1 = { fullName: string; companyName: string; phone: string; email: string }
 type Step2 = { services: string[]; goal: string; timeline: string }
@@ -31,10 +30,10 @@ function StepDots({ current }: { current: number }) {
           key={i}
           className={`rounded-full transition-all duration-300 ${
             i < current
-              ? "h-2 w-2 bg-accent-500"
+              ? "h-1.5 w-1.5 bg-sage"
               : i === current
-              ? "h-2 w-6 bg-accent-500"
-              : "h-2 w-2 bg-slate-200"
+              ? "h-1.5 w-8 bg-sage shadow-[var(--shadow-glow)]"
+              : "h-1.5 w-1.5 bg-bone/15"
           }`}
         />
       ))}
@@ -45,8 +44,8 @@ function StepDots({ current }: { current: number }) {
 function FieldLabel({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
     <div className="mb-2">
-      <label className="block text-sm font-semibold text-ink-900">{children}</label>
-      {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
+      <label className="block text-[14px] font-medium text-bone">{children}</label>
+      {hint && <p className="mt-1 text-[12px] text-mist">{hint}</p>}
     </div>
   )
 }
@@ -64,13 +63,13 @@ function ServiceChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
+      className={`rounded-full border px-4 py-2.5 text-[14px] font-medium transition-all duration-300 ${
         selected
-          ? "border-accent-400 bg-accent-50 text-accent-700 shadow-sm"
-          : "border-slate-200 bg-cream text-slate-600 hover:border-accent-300 hover:bg-slate-50"
+          ? "border-sage/50 bg-fern/50 text-bone"
+          : "border-bone/10 bg-night/40 text-mist hover:border-bone/25 hover:text-bone"
       }`}
     >
-      {selected && <span className="mr-1.5">✓</span>}
+      {selected && <span className="mr-1.5 text-sage">✓</span>}
       {label}
     </button>
   )
@@ -141,52 +140,52 @@ export function Inquiry() {
         title={t("inquiry.pageTitle")}
         subtitle={t("inquiry.pageSubtitle")}
       />
-      <section className="bg-slate-50 py-16 lg:py-24">
-        <div className="mx-auto max-w-2xl px-4 lg:px-8">
+      <section className="bg-night py-16 lg:py-24">
+        <div className="mx-auto max-w-3xl px-5 lg:px-8">
           {submitted ? (
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-2xl bg-cream p-10 text-center shadow-sm border border-slate-100"
+              className="card p-10 text-center sm:p-14"
             >
-              <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-green-50">
-                <CheckCircle2 className="h-10 w-10 text-green-500" />
+              <div className="mx-auto grid h-20 w-20 place-items-center rounded-full border border-sage/30 bg-fern/40 shadow-[var(--shadow-glow)]">
+                <CheckCircle2 className="h-10 w-10 text-sage" />
               </div>
-              <h2 className="mt-6 text-2xl font-bold text-ink-900">
+              <h2 className="mt-8 text-[clamp(26px,3vw,36px)] tracking-[-0.035em]">
                 {t("inquiry.successTitle")}
               </h2>
-              <p className="mx-auto mt-3 max-w-sm text-slate-600 leading-relaxed">
+              <p className="mx-auto mt-4 max-w-sm leading-relaxed text-mist">
                 {t("inquiry.successText")}
               </p>
               <div className="mt-8 flex justify-center gap-4 flex-wrap">
                 <Button to="/">
                   <Home className="h-4 w-4" /> {t("common.backHome")}
                 </Button>
-                <Button to="/elaqe" variant="ghost" className="border border-ink-900/15">
+                <Button to="/elaqe" variant="glass">
                   {t("common.contactUs")} <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             </motion.div>
           ) : (
-            <div className="rounded-2xl bg-cream shadow-sm border border-slate-100 overflow-hidden">
+            <div className="card overflow-hidden">
               {/* Header */}
-              <div className="bg-ink-900 px-8 py-6 text-white">
+              <div className="border-b border-bone/8 bg-moss/60 px-6 py-6 sm:px-10">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-accent-400 uppercase tracking-wider">
+                  <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-sage">
                     {t("inquiry.step")} {step + 1} {t("inquiry.of")} {TOTAL_STEPS}
                   </span>
-                  <span className="text-sm font-semibold text-white/90">{stepTitles[step]}</span>
+                  <span className="text-[15px] font-medium text-bone">{stepTitles[step]}</span>
                 </div>
-                <div className="mt-3 h-1 rounded-full bg-cream/20">
+                <div className="mt-4 h-px rounded-full bg-bone/10">
                   <div
-                    className="h-full rounded-full bg-accent-500 transition-all duration-500"
+                    className="h-full rounded-full bg-sage shadow-[var(--shadow-glow)] transition-all duration-700"
                     style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }}
                   />
                 </div>
               </div>
 
               {/* Body */}
-              <div className="px-8 py-8">
+              <div className="px-6 py-8 sm:px-10 sm:py-10">
                 <StepDots current={step} />
 
                 <AnimatePresence mode="wait">
@@ -255,7 +254,7 @@ export function Inquiry() {
                         <FieldLabel hint={t("inquiry.servicesHint")}>
                           {t("inquiry.servicesLabel")} *
                         </FieldLabel>
-                        <div className="flex flex-wrap gap-2 mt-1">
+                        <div className="mt-1 flex flex-wrap gap-2">
                           {SERVICE_KEYS.map((key) => (
                             <ServiceChip
                               key={key}
@@ -284,10 +283,10 @@ export function Inquiry() {
                               key={key}
                               type="button"
                               onClick={() => setS2((p) => ({ ...p, timeline: key }))}
-                              className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition-all ${
+                              className={`rounded-2xl border px-4 py-3.5 text-left text-[14px] font-medium transition-all duration-300 ${
                                 s2.timeline === key
-                                  ? "border-accent-400 bg-accent-50 text-accent-700"
-                                  : "border-slate-200 bg-cream text-slate-600 hover:border-accent-300"
+                                  ? "border-sage/50 bg-fern/50 text-bone"
+                                  : "border-bone/10 bg-night/40 text-mist hover:border-bone/25 hover:text-bone"
                               }`}
                             >
                               {s2.timeline === key && <span className="mr-1.5">✓</span>}
@@ -316,10 +315,10 @@ export function Inquiry() {
                               key={key}
                               type="button"
                               onClick={() => setS3((p) => ({ ...p, budget: key }))}
-                              className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition-all ${
+                              className={`rounded-2xl border px-4 py-3.5 text-left text-[14px] font-medium transition-all duration-300 ${
                                 s3.budget === key
-                                  ? "border-accent-400 bg-accent-50 text-accent-700"
-                                  : "border-slate-200 bg-cream text-slate-600 hover:border-accent-300"
+                                  ? "border-sage/50 bg-fern/50 text-bone"
+                                  : "border-bone/10 bg-night/40 text-mist hover:border-bone/25 hover:text-bone"
                               }`}
                             >
                               {s3.budget === key && <span className="mr-1.5">✓</span>}
@@ -340,14 +339,14 @@ export function Inquiry() {
                       </div>
 
                       {/* Summary strip */}
-                      <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 text-xs text-slate-500 space-y-1">
-                        <p><span className="font-semibold text-ink-900">{s1.fullName}</span>{s1.companyName ? ` · ${s1.companyName}` : ""}</p>
+                      <div className="space-y-1 rounded-2xl border border-bone/8 bg-night/40 p-4 text-[13px] text-mist">
+                        <p><span className="font-medium text-bone">{s1.fullName}</span>{s1.companyName ? ` · ${s1.companyName}` : ""}</p>
                         <p>{s1.phone} · {s1.email}</p>
                         <p>{s2.services.map((k) => t(`inquiry.services.${k}`)).join(", ")}</p>
                       </div>
 
                       {error && (
-                        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+                        <p className="rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-[14px] text-red-300">
                           {error}
                         </p>
                       )}
@@ -360,7 +359,7 @@ export function Inquiry() {
                   <button
                     type="button"
                     onClick={() => setStep((s) => s - 1)}
-                    className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-slate-600 transition-all hover:bg-slate-100 ${step === 0 ? "invisible" : ""}`}
+                    className={`inline-flex items-center gap-2 rounded-full border border-bone/12 px-5 py-2.5 text-sm font-medium text-bone transition-all hover:border-bone/30 hover:bg-bone/5 ${step === 0 ? "invisible" : ""}`}
                   >
                     <ArrowLeft className="h-4 w-4" /> {t("inquiry.back")}
                   </button>
@@ -370,7 +369,7 @@ export function Inquiry() {
                       type="button"
                       onClick={() => setStep((s) => s + 1)}
                       disabled={step === 0 ? !canProceedStep0 : !canProceedStep1}
-                      className="inline-flex items-center gap-2 rounded-xl bg-accent-500 px-6 py-2.5 text-sm font-semibold text-ink-950 shadow-md shadow-accent-500/25 transition-all hover:bg-accent-400 disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-2 rounded-full border border-sage/30 bg-fern px-6 py-2.5 text-sm font-medium text-bone shadow-[var(--shadow-pill)] transition-all duration-300 hover:bg-fern-light disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {t("inquiry.next")} <ArrowRight className="h-4 w-4" />
                     </button>
@@ -379,7 +378,7 @@ export function Inquiry() {
                       type="button"
                       onClick={handleSubmit}
                       disabled={!canSubmit || loading}
-                      className="inline-flex items-center gap-2 rounded-xl bg-accent-500 px-6 py-2.5 text-sm font-semibold text-ink-950 shadow-md shadow-accent-500/25 transition-all hover:bg-accent-400 disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-2 rounded-full border border-sage/30 bg-fern px-6 py-2.5 text-sm font-medium text-bone shadow-[var(--shadow-pill)] transition-all duration-300 hover:bg-fern-light disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {loading ? t("inquiry.submitting") : t("inquiry.submit")}
                       <Send className="h-4 w-4" />

@@ -26,20 +26,20 @@ function OptionBox({
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-2 px-4 py-4 text-left text-base transition-all select-none ${
+      className={`flex w-full cursor-pointer select-none items-center gap-3 rounded-2xl border px-4 py-4 text-left text-[15px] transition-all duration-300 ${
         active
-          ? 'border-accent-500 bg-accent-50/50'
-          : 'border-slate-200 bg-cream hover:border-slate-300'
+          ? 'border-sage/50 bg-fern/40'
+          : 'border-bone/10 bg-night/40 hover:border-bone/25'
       }`}
     >
       <span
-        className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2 ${
-          active ? 'border-accent-500' : 'border-slate-300'
+        className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border ${
+          active ? 'border-sage' : 'border-bone/25'
         }`}
       >
-        {active && <span className="h-2.5 w-2.5 rounded-full bg-accent-500" />}
+        {active && <span className="h-2 w-2 rounded-full bg-sage shadow-[var(--shadow-glow)]" />}
       </span>
-      <span className="text-ink-900">{children}</span>
+      <span className="text-bone">{children}</span>
     </button>
   )
 }
@@ -70,14 +70,14 @@ function ResultTable({ result }: { result: SalaryResult }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="mt-8 overflow-hidden rounded-xl border border-slate-200"
+      className="mt-8 overflow-hidden rounded-[22px] border border-bone/10 bg-night/40"
     >
       <table className="w-full border-collapse">
         <thead>
           <tr>
             <th
               colSpan={2}
-              className="border-b-2 border-slate-200 bg-slate-100 px-4 py-3.5 text-center text-lg font-semibold text-ink-900"
+              className="border-b border-bone/10 bg-moss px-5 py-4 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-sage"
             >
               {t('calculator.employee')}
             </th>
@@ -87,14 +87,14 @@ function ResultTable({ result }: { result: SalaryResult }) {
           {employeeRows.map((row) => (
             <tr
               key={row.key}
-              className={row.highlight ? 'border-t-2 border-slate-300 bg-slate-50' : ''}
+              className={row.highlight ? 'bg-fern/25' : ''}
             >
-              <td className="border-b border-slate-100 px-4 py-3 text-sm text-slate-700">
+              <td className="border-b border-bone/[0.06] px-5 py-3.5 text-[14px] text-mist">
                 {t(`calculator.rows.${row.key}`)}
               </td>
               <td
-                className={`border-b border-slate-100 px-4 py-3 text-right text-sm ${
-                  row.highlight ? 'text-base font-bold text-ink-900' : 'font-semibold text-ink-900'
+                className={`tabular border-b border-bone/[0.06] px-5 py-3.5 text-right ${
+                  row.highlight ? 'text-[18px] font-medium text-sage' : 'text-[14px] font-medium text-bone'
                 }`}
               >
                 {formatMoney(row.value)}
@@ -106,7 +106,7 @@ function ResultTable({ result }: { result: SalaryResult }) {
           <tr>
             <th
               colSpan={2}
-              className="border-b-2 border-slate-200 bg-slate-100 px-4 py-3.5 text-center text-lg font-semibold text-ink-900"
+              className="border-b border-bone/10 bg-moss px-5 py-4 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-sage"
             >
               {t('calculator.employer')}
             </th>
@@ -116,14 +116,14 @@ function ResultTable({ result }: { result: SalaryResult }) {
           {employerRows.map((row) => (
             <tr
               key={row.key}
-              className={row.highlight ? 'border-t-2 border-slate-300 bg-slate-50' : ''}
+              className={row.highlight ? 'bg-fern/25' : ''}
             >
-              <td className="border-b border-slate-100 px-4 py-3 text-sm text-slate-700">
+              <td className="border-b border-bone/[0.06] px-5 py-3.5 text-[14px] text-mist">
                 {t(`calculator.rows.${row.key}`)}
               </td>
               <td
-                className={`border-b border-slate-100 px-4 py-3 text-right text-sm ${
-                  row.highlight ? 'text-base font-bold text-ink-900' : 'font-semibold text-ink-900'
+                className={`tabular border-b border-bone/[0.06] px-5 py-3.5 text-right ${
+                  row.highlight ? 'text-[18px] font-medium text-sage' : 'text-[14px] font-medium text-bone'
                 }`}
               >
                 {formatMoney(row.value)}
@@ -171,10 +171,10 @@ export function Calculator() {
         breadcrumb={t('footer.links.calculator')}
       />
 
-      <section className="bg-cream py-12 lg:py-20">
-        <div className="mx-auto max-w-5xl px-4 lg:px-8">
+      <section className="bg-night py-16 lg:py-24">
+        <div className="mx-auto max-w-5xl px-5 lg:px-8">
           <AnimatedSection>
-            <div className="rounded-2xl border border-slate-200 bg-cream p-6 shadow-sm md:p-10">
+            <div className="card p-5 md:p-10">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <OptionBox active={calcType === 'gross'} onClick={() => setCalcType('gross')}>
                   {t('calculator.grossToNet')}
@@ -203,8 +203,8 @@ export function Calculator() {
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 px-5 py-4">
-                  <label className="mb-2.5 block text-sm text-slate-600">
+                <div className="rounded-2xl border border-bone/10 bg-night/40 px-5 py-4 transition-colors focus-within:border-sage/50">
+                  <label className="label mb-3 block">
                     {calcType === 'gross' ? t('calculator.grossLabel') : t('calculator.netLabel')}
                   </label>
                   <div className="flex items-center">
@@ -213,13 +213,13 @@ export function Calculator() {
                       min={0}
                       value={salary}
                       onChange={(e) => setSalary(e.target.value)}
-                      className="min-w-0 flex-1 border-none text-2xl text-ink-900 outline-none"
+                      className="no-spin tabular min-w-0 flex-1 border-none bg-transparent text-[32px] font-medium tracking-[-0.03em] text-bone outline-none"
                     />
-                    <span className="ml-2 shrink-0 text-xl text-slate-400">₼</span>
+                    <span className="ml-2 shrink-0 text-xl text-sage">₼</span>
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200 px-5 py-4">
-                  <label className="mb-2.5 block text-sm text-slate-600">
+                <div className="rounded-2xl border border-bone/10 bg-night/40 px-5 py-4 transition-colors focus-within:border-sage/50">
+                  <label className="label mb-3 block">
                     {t('calculator.unionFee')}
                   </label>
                   <div className="flex items-center">
@@ -229,20 +229,20 @@ export function Calculator() {
                       max={100}
                       value={unionFee}
                       onChange={(e) => setUnionFee(e.target.value)}
-                      className="min-w-0 flex-1 border-none text-2xl text-ink-900 outline-none"
+                      className="no-spin tabular min-w-0 flex-1 border-none bg-transparent text-[32px] font-medium tracking-[-0.03em] text-bone outline-none"
                     />
-                    <span className="ml-2 shrink-0 text-xl text-slate-400">%</span>
+                    <span className="ml-2 shrink-0 text-xl text-sage">%</span>
                   </div>
                 </div>
               </div>
 
               <div className="mt-4">
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-900">
+                <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-bone">
                   <input
                     type="checkbox"
                     checked={taxBenefit}
                     onChange={(e) => setTaxBenefit(e.target.checked)}
-                    className="h-4 w-4 rounded accent-accent-500"
+                    className="h-4 w-4 rounded accent-[#b9d3a0]"
                   />
                   {t('calculator.taxBenefit')}
                 </label>
@@ -250,7 +250,7 @@ export function Calculator() {
                   <select
                     value={guzesht}
                     onChange={(e) => setGuzesht(Number(e.target.value))}
-                    className="mt-2.5 w-full max-w-3xl rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20"
+                    className="field mt-3 max-w-3xl"
                   >
                     {TAX_BENEFIT_OPTIONS.map((opt, i) => (
                       <option key={i} value={opt.value}>
@@ -264,7 +264,7 @@ export function Calculator() {
               <button
                 type="button"
                 onClick={handleCalculate}
-                className="mt-6 w-full rounded-lg bg-[#2d64ea] py-4 text-lg font-bold text-white transition-colors hover:bg-[#1f53d2]"
+                className="mt-8 w-full rounded-full border border-sage/30 bg-fern py-4 text-[16px] font-medium text-bone shadow-[var(--shadow-pill)] transition-colors duration-300 hover:bg-fern-light"
               >
                 {t('calculator.calculate')}
               </button>

@@ -1,12 +1,14 @@
-import { ArrowRight, CheckCircle2 } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { PageHeader } from "../components/ui/PageHeader"
-import { AnimatedSection, StaggerContainer, StaggerItem } from "../components/ui/AnimatedSection"
+import { AnimatedSection } from "../components/ui/AnimatedSection"
 import { WhyUsGridSkeleton } from "../components/ui/Skeleton"
 import { WhyUsLottie } from "../components/ui/WhyUsLottie"
 import { Button } from "../components/ui/Button"
 import { useLocalizedWhyUsItems } from "../hooks/useLocalizedData"
 import { CtaSection } from "../components/sections/CtaSection"
+import { ProcessSection } from "../components/sections/ProcessSection"
+import { WhyUsList } from "../components/sections/WhyUsSection"
 
 export function WhyUs() {
   const { t } = useTranslation()
@@ -14,47 +16,30 @@ export function WhyUs() {
 
   return (
     <>
-      <PageHeader
-        title={t("pages.whyUs.title")}
-        subtitle={t("pages.whyUs.subtitle")}
-      />
-      <section className="bg-cream py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 lg:px-8">
-          <div className="grid items-start gap-10 lg:grid-cols-3 lg:gap-12">
-            <div className="lg:col-span-2">
-              {isLoading || !items ? (
-                <WhyUsGridSkeleton />
-              ) : (
-                <StaggerContainer className="grid gap-6 sm:grid-cols-2">
-                  {items.map((item) => (
-                    <StaggerItem key={item.id}>
-                      <div className="flex h-full gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-7 transition-all duration-300 hover:border-accent-300 hover:bg-cream hover:shadow-lg">
-                        <CheckCircle2 className="h-7 w-7 shrink-0 text-accent-500" />
-                        <div>
-                          <h3 className="text-lg font-semibold text-ink-900">{item.title}</h3>
-                          <p className="mt-2 leading-relaxed text-slate-600">{item.description}</p>
-                        </div>
-                      </div>
-                    </StaggerItem>
-                  ))}
-                </StaggerContainer>
-              )}
+      <PageHeader title={t("pages.whyUs.title")} subtitle={t("pages.whyUs.subtitle")} />
 
-              <AnimatedSection className="mt-10">
-                <Button to="/elaqe">
-                  {t("common.contactUs")} <ArrowRight className="h-4 w-4" />
-                </Button>
-              </AnimatedSection>
-            </div>
+      <section className="bg-night py-20 lg:py-32">
+        <div className="mx-auto grid max-w-7xl items-start gap-14 px-5 lg:grid-cols-12 lg:gap-10 lg:px-8">
+          <div className="lg:col-span-7">
+            {isLoading || !items ? <WhyUsGridSkeleton /> : <WhyUsList items={items} />}
 
-            <AnimatedSection delay={0.1} className="lg:col-span-1">
-              <div className="lg:sticky lg:top-28">
-                <WhyUsLottie />
-              </div>
+            <AnimatedSection className="mt-12">
+              <Button to="/elaqe">
+                {t("common.contactUs")}
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+              </Button>
             </AnimatedSection>
           </div>
+
+          <AnimatedSection delay={0.1} className="lg:col-span-4 lg:col-start-9">
+            <div className="lg:sticky lg:top-32">
+              <WhyUsLottie />
+            </div>
+          </AnimatedSection>
         </div>
       </section>
+
+      <ProcessSection />
       <CtaSection />
     </>
   )

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ConfigProvider } from 'antd'
+import { StyleProvider } from '@ant-design/cssinjs'
 import azAZ from 'antd/locale/az_AZ'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { I18nextProvider } from 'react-i18next'
@@ -55,17 +56,56 @@ export default function AdminApp() {
   return (
     <I18nextProvider i18n={adminI18n}>
       <QueryClientProvider client={queryClient}>
+        {/* layer: antd's styles go in @layer antd (ordered in src/index.css) so
+            Tailwind spacing utilities on antd components are not overridden. */}
+        <StyleProvider layer>
         <ConfigProvider
           locale={azAZ}
           theme={{
             token: {
-              colorPrimary: '#ff5a1f',
-              borderRadius: 8,
-              fontFamily: 'Instrument Sans, system-ui, sans-serif',
+              colorPrimary: '#3f5e3a',
+              colorLink: '#3f5e3a',
+              colorSuccess: '#4c7046',
+              colorText: '#151c16',
+              colorTextSecondary: '#6b7568',
+              colorBorder: '#dfe5da',
+              colorBorderSecondary: '#e6ebe2',
+              colorBgLayout: '#f4f6f1',
+              colorFillAlter: '#f6f8f4',
+              borderRadius: 10,
+              fontFamily: 'Inter, system-ui, sans-serif',
+              controlHeight: 36,
+            },
+            components: {
+              Table: {
+                headerBg: '#fafbf8',
+                headerColor: '#6b7568',
+                headerSplitColor: 'transparent',
+                rowHoverBg: '#f7f9f4',
+                rowSelectedBg: '#eef1ea',
+                borderColor: '#eef1ea',
+                cellPaddingBlock: 14,
+                cellPaddingInline: 16,
+                headerBorderRadius: 0,
+              },
+              Menu: {
+                darkItemBg: 'transparent',
+                darkItemSelectedBg: 'rgba(185, 211, 160, 0.14)',
+                darkItemSelectedColor: '#eef1ea',
+                darkItemColor: 'rgba(238, 241, 234, 0.62)',
+                darkItemHoverColor: '#eef1ea',
+                itemBorderRadius: 10,
+                itemMarginInline: 10,
+              },
+              Button: { primaryShadow: 'none', fontWeight: 500 },
+              Card: { borderRadiusLG: 16 },
+              Modal: { borderRadiusLG: 18 },
+              Segmented: { itemSelectedBg: '#ffffff', trackBg: '#eef1ea' },
             },
           }}
         >
           <AuthProvider>
+            <div className="abacus-admin">
             <Routes>
               <Route
                 path="login"
@@ -97,8 +137,10 @@ export default function AdminApp() {
               </Route>
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Routes>
+            </div>
           </AuthProvider>
         </ConfigProvider>
+        </StyleProvider>
       </QueryClientProvider>
     </I18nextProvider>
   )

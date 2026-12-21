@@ -12,7 +12,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-accent-600 via-accent-400 to-accent-300"
+      className="absolute inset-x-0 bottom-0 h-px origin-left bg-sage shadow-[var(--shadow-glow)]"
       aria-hidden
     />
   )
