@@ -38,7 +38,7 @@ function PublicSite() {
           <Route path="/partnyorlar" element={<Partners />} />
           <Route path="/xidmetler" element={<Services />} />
           <Route path="/xidmetler/:slug" element={<ServiceDetail />} />
-          <Route path="/bloq" element={<Blog variant="xeberler" />} />
+          <Route path="/bloq" element={<Blog variant="all" />} />
           <Route path="/bloq/xeberler" element={<Blog variant="xeberler" />} />
           <Route path="/bloq/qanunvericilik" element={<Blog variant="qanunvericilik" />} />
           <Route path="/bloq/:slug" element={<BlogPost />} />

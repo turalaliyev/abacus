@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 import { ArrowUpRight } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { PageHeader } from "../components/ui/PageHeader"
@@ -10,7 +10,8 @@ import { formatBlogDate, getMediaUrl } from "../lib/media"
 import type { BlogPost } from "../types/database"
 
 type BlogProps = {
-  variant?: "xeberler" | "qanunvericilik"
+  /** "all" is /bloq: both sections together, newest first. */
+  variant?: "all" | "xeberler" | "qanunvericilik"
 }
 
 function Cover({ src, alt, className = "" }: { src?: string; alt: string; className?: string }) {
@@ -35,6 +36,7 @@ function Cover({ src, alt, className = "" }: { src?: string; alt: string; classN
 }
 
 function Meta({ post }: { post: BlogPost }) {
+  const { i18n } = useTranslation()
   return (
     <div className="flex flex-wrap items-center gap-3 text-[12px] text-mist">
       {post.category && (
@@ -42,28 +44,62 @@ function Meta({ post }: { post: BlogPost }) {
           {post.category}
         </span>
       )}
-      <time dateTime={post.published_at}>{formatBlogDate(post.published_at)}</time>
+      <time dateTime={post.published_at}>{formatBlogDate(post.published_at, i18n.language)}</time>
     </div>
   )
 }
 
-export function Blog({ variant = "xeberler" }: BlogProps) {
+const HEADINGS = {
+  all: "pages.blogAll",
+  xeberler: "pages.blogNews",
+  qanunvericilik: "pages.blogLaw",
+} as const
+
+export function Blog({ variant = "all" }: BlogProps) {
   const { t } = useTranslation()
-  const isNews = variant === "xeberler"
-  const { data: posts, isLoading } = useLocalizedBlogPosts(variant)
+  const { data: posts, isLoading } = useLocalizedBlogPosts(variant === "all" ? undefined : variant)
   const { data: media } = useMediaAssets()
-  const defaultCover = getMediaUrl(media, "blog_default")
+  // The "blog_default" media asset is the banner at the top of the blog pages.
+  // Posts without their own cover show the plain gradient tile instead.
+  const banner = getMediaUrl(media, "blog_default") || undefined
+
+  const tabs = [
+    { to: "/bloq", label: t("ui.allPosts") },
+    { to: "/bloq/xeberler", label: t("pages.blogNews.title") },
+    { to: "/bloq/qanunvericilik", label: t("pages.blogLaw.title") },
+  ]
 
   const [featured, ...rest] = posts ?? []
 
   return (
     <>
       <PageHeader
-        title={isNews ? t("pages.blogNews.title") : t("pages.blogLaw.title")}
-        subtitle={isNews ? t("pages.blogNews.subtitle") : t("pages.blogLaw.subtitle")}
+        title={t(`${HEADINGS[variant]}.title`)}
+        subtitle={t(`${HEADINGS[variant]}.subtitle`)}
+        image={banner}
       />
       <section className="bg-night py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
+          {/* Section switcher: all posts, or one section. */}
+          <nav className="mb-10 flex flex-wrap gap-2" aria-label={t("pages.blogAll.title")}>
+            {tabs.map((tab) => (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end
+                className={({ isActive }) =>
+                  `rounded-full border px-4 py-2 text-[13px] font-medium transition-colors duration-300 ${
+                    isActive
+                      ? "border-sage/40 bg-sage/15 text-bone"
+                      : "border-bone/10 text-mist hover:border-bone/25 hover:text-bone"
+                  }`
+                }
+              >
+                {tab.label}
+              </NavLink>
+            ))}
+          </nav>
+
           {isLoading ? (
             <BlogGridSkeleton />
           ) : !featured ? (
@@ -77,7 +113,7 @@ export function Blog({ variant = "xeberler" }: BlogProps) {
                   className="card card-hover group grid gap-2 p-2 lg:grid-cols-2"
                 >
                   <Cover
-                    src={featured.cover_image_url || defaultCover}
+                    src={featured.cover_image_url || undefined}
                     alt={featured.title}
                     className="aspect-[16/10] lg:aspect-auto lg:min-h-[420px]"
                   />
@@ -108,7 +144,7 @@ export function Blog({ variant = "xeberler" }: BlogProps) {
                         className="card card-hover group flex h-full flex-col p-2"
                       >
                         <Cover
-                          src={post.cover_image_url || defaultCover}
+                          src={post.cover_image_url || undefined}
                           alt={post.title}
                           className="aspect-[16/10]"
                         />

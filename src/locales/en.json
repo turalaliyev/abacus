@@ -108,6 +108,10 @@
     "serviceDetail": {
       "apply": "Apply for this service",
       "otherServices": "Other services"
+    },
+    "blogAll": {
+      "title": "Blog",
+      "subtitle": "News and legislative updates on audit, tax and accounting"
     }
   },
   "academy": {
@@ -240,6 +244,7 @@
     "ourTeam": "Team",
     "insights": "Insights",
     "contactDetails": "Contact details",
-    "map": "Map"
+    "map": "Map",
+    "allPosts": "All"
   }
 }

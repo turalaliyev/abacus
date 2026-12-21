@@ -108,6 +108,10 @@
     "serviceDetail": {
       "apply": "Bu xidmət üçün müraciət et",
       "otherServices": "Digər xidmətlər"
+    },
+    "blogAll": {
+      "title": "Bloq",
+      "subtitle": "Audit, vergi və mühasibatlıq üzrə xəbərlər və qanunvericilik dəyişiklikləri"
     }
   },
   "academy": {
@@ -240,6 +244,7 @@
     "ourTeam": "Komanda",
     "insights": "Məqalələr",
     "contactDetails": "Əlaqə məlumatları",
-    "map": "Xəritə"
+    "map": "Xəritə",
+    "allPosts": "Hamısı"
   }
 }

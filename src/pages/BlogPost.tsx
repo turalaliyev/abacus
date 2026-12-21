@@ -6,17 +6,15 @@ import { Button } from "../components/ui/Button"
 import { RichText } from "../components/ui/RichText"
 import { Skeleton } from "../components/ui/Skeleton"
 import { AnimatedSection } from "../components/ui/AnimatedSection"
-import { useMediaAssets } from "../hooks/useSiteData"
 import { useLocalizedBlogPosts } from "../hooks/useLocalizedData"
-import { formatBlogDate, getMediaUrl } from "../lib/media"
+import { formatBlogDate } from "../lib/media"
 import { NotFound } from "./NotFound"
 
 /** One published article at /bloq/:slug. */
 export function BlogPost() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
   const { data: posts, isLoading } = useLocalizedBlogPosts()
-  const { data: media } = useMediaAssets()
 
   const post = posts?.find((p) => p.slug === slug)
 
@@ -27,7 +25,8 @@ export function BlogPost() {
   const section = isLaw
     ? { label: t("pages.blogLaw.title"), href: "/bloq/qanunvericilik" }
     : { label: t("pages.blogNews.title"), href: "/bloq/xeberler" }
-  const cover = post?.cover_image_url || getMediaUrl(media, "blog_default")
+  // Only the post's own cover; the blog_default banner belongs to the blog index pages.
+  const cover = post?.cover_image_url
 
   return (
     <>
@@ -52,7 +51,7 @@ export function BlogPost() {
                       <div className="mt-3 text-[15px] text-bone">{post.category}</div>
                     )}
                     <time dateTime={post.published_at} className="mt-1 block text-[14px] text-mist">
-                      {formatBlogDate(post.published_at)}
+                      {formatBlogDate(post.published_at, i18n.language)}
                     </time>
                   </div>
                   <Button to={section.href} variant="ghost" size="sm">
